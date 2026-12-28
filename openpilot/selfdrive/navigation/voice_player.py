@@ -1,10 +1,13 @@
-"""Plays the spoken navigation and speed limit prompts through soundd's audio stream."""
+"""Plays the spoken navigation, speed limit and pothole prompts through soundd's audio stream."""
 import os
 import threading
+import time
 
 import numpy as np
 
 from openpilot.common.basedir import BASEDIR
+from openpilot.selfdrive.navigation.helpers import latest_gps_source
+from openpilot.selfdrive.navigation.potholes import PotholeWarner, valid_marks
 from openpilot.selfdrive.navigation.voice import CLIPS, NavVoice
 
 CLIP_DIR = os.path.join(BASEDIR, "openpilot/selfdrive/assets/sounds/nav_voice")
@@ -12,6 +15,7 @@ CLIP_RATE = 16000  # clips are raw mono int16 PCM at 16 kHz (see tools/nav_voice
 GAP_SECONDS = 0.12
 MIN_VOLUME = 0.5   # prompts stay audible even when the cabin is quiet
 PARAMS_PERIOD = 50  # updates between param reads
+MARKS_PERIOD = 10   # updates between pothole mark reads, so "Pothole marked." follows a tap quickly
 
 
 def load_clip(path: str, sample_rate: int) -> np.ndarray:
@@ -31,8 +35,10 @@ class VoicePlayer:
     self._buffer = np.zeros(0, dtype=np.float32)
     self._position = 0
     self._frame = 0
-    self.nav_enabled = self.limit_enabled = True
+    self.nav_enabled = self.limit_enabled = self.potholes_enabled = True
     self.metric = False
+    self.potholes = PotholeWarner()
+    self._newest_mark: float | None = None  # time of the newest saved mark; None until first read
 
   def say(self, names: list[str]) -> None:
     gap = np.zeros(int(GAP_SECONDS * self.sample_rate), dtype=np.float32)
@@ -52,17 +58,28 @@ class VoicePlayer:
     out[:len(chunk)] = chunk * max(volume, MIN_VOLUME)
     return out
 
+  def _read_marks(self) -> list[str]:
+    """Reload the pothole marks; ["pothole_marked"] if one was just added."""
+    marks = valid_marks(self.params.get("NavPotholes"))
+    self.potholes.set_marks(marks)
+    newest = max((m.get('time', 0) for m in marks), default=0)
+    added = self._newest_mark is not None and newest > self._newest_mark
+    self._newest_mark = newest
+    return ['pothole_marked'] if added else []
+
   def update(self, sm, quiet: bool) -> None:
-    """Call at soundd's loop rate with a SubMaster that has navInstruction, carState and longitudinalPlanSP."""
+    """Call at soundd's loop rate with a SubMaster that has navInstruction, carState, longitudinalPlanSP,
+    gpsLocation and gpsLocationExternal."""
     if self._frame % PARAMS_PERIOD == 0:
       self.nav_enabled = self.params.get_bool("NavVoiceEnabled")
       self.limit_enabled = self.params.get_bool("SpeedLimitVoiceEnabled")
+      self.potholes_enabled = self.params.get_bool("PotholeMarksEnabled")
       self.metric = self.params.get_bool("IsMetric")
+    names = self._read_marks() if self.potholes_enabled and self._frame % MARKS_PERIOD == 0 else []
     self._frame += 1
     if quiet:
       return
 
-    names = []
     if self.nav_enabled and sm.updated['navInstruction']:
       nav = sm['navInstruction']
       valid = sm.valid['navInstruction'] and sm.alive['navInstruction']
@@ -71,4 +88,9 @@ class VoicePlayer:
     if self.limit_enabled and sm.updated['longitudinalPlanSP']:
       resolver = sm['longitudinalPlanSP'].speedLimit.resolver
       names += self.voice.speed_limit(resolver.speedLimitValid, resolver.speedLimit, self.metric)
+    source = latest_gps_source(sm) if self.potholes_enabled else None
+    if source is not None and sm.updated[source]:
+      gps = sm[source]
+      if self.potholes.update(gps.latitude, gps.longitude, gps.bearingDeg, gps.speed, time.monotonic()):
+        names.append('pothole_ahead')
     self.say(names)

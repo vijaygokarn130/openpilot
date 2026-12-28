@@ -10,7 +10,9 @@ vvg 2027.001.000 (2026-12-27)
   * Saved Home and Work (NavHome / NavWork params); a "Go home?" card with Home, Work and Later when a drive starts away from home
   * Optional MapboxToken param to plan routes with your own Mapbox token
 * Speed limit voice: says the new limit ("Speed limit 45.") when sunnypilot's speed limit changes and holds for 2 seconds
-* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice
+* Pothole marks: tap the new pothole button on the road view right after you hit one; it says "Pothole marked." and saves the GPS spot; next time you drive that way it says "Pothole ahead." about 7 seconds before it
+* Car ahead icon: with stock ACC, a car icon on the vehicle ahead in your lane (from the camera model)
+* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice, pothole marks, car ahead icon
 * Driving models and sunnylink are unchanged from sunnypilot: pick any model in Settings > Models or from the sunnylink dashboard
 * Voice clips are prerecorded on the device (Piper TTS, en-us libritts-high voice, CC BY 4.0); no internet needed to speak
 * Install, uninstall and the full change list: VVG.md

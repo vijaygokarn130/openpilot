@@ -13,6 +13,7 @@ from openpilot.selfdrive.ui.mici.onroad.long_indicator import LongIndicator
 from openpilot.selfdrive.ui.mici.onroad.model_renderer import ModelRenderer
 from openpilot.selfdrive.ui.mici.onroad.navigation import NavigationPanel, PANEL_WIDTH
 from openpilot.selfdrive.ui.mici.onroad.nav_prompt import NavStartPrompt
+from openpilot.selfdrive.ui.mici.onroad.pothole_button import PotholeButton
 from openpilot.selfdrive.ui.mici.onroad.confidence_ball import ConfidenceBall
 from openpilot.selfdrive.ui.mici.onroad.cameraview import CameraView
 from openpilot.system.ui.lib.application import FontWeight, gui_app, MousePos, MouseEvent, TextAlignment, TextAlignmentVertical
@@ -182,6 +183,7 @@ class AugmentedRoadView(CameraView):
 
     self._navigation = NavigationPanel()
     self._nav_prompt = NavStartPrompt()
+    self._pothole_button = PotholeButton()
     self._model_renderer = ModelRenderer()
     self._hud_renderer = HudRenderer()
     self._long_indicator = LongIndicator()
@@ -221,8 +223,9 @@ class AugmentedRoadView(CameraView):
       self._offroad_sublabel.set_text("to use sunnypilot")
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
-    # Don't trigger click callback if bookmark was triggered, or the tap was on the "Go home?" card
-    if not self._bookmark_icon.interacting() and not self._nav_prompt.owns_tap(mouse_pos.x, mouse_pos.y):
+    # Don't trigger click callback if bookmark was triggered, or the tap was on the "Go home?" card or the pothole button
+    if (not self._bookmark_icon.interacting() and not self._nav_prompt.owns_tap(mouse_pos.x, mouse_pos.y)
+        and not self._pothole_button.owns_tap(mouse_pos.x, mouse_pos.y)):
       super()._handle_mouse_release(mouse_pos)
 
   def _render(self, rect: rl.Rectangle):
@@ -299,6 +302,8 @@ class AugmentedRoadView(CameraView):
       self._navigation.render(rl.Rectangle(self._content_rect.x + self._content_rect.width, self.rect.y, PANEL_WIDTH, self.rect.height))
 
     self._nav_prompt.render(self._content_rect)
+    self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
+    self._pothole_button.render(self._content_rect)
     self._bookmark_icon.render(self.rect)
 
   def _render_offroad_text(self, rect: rl.Rectangle):

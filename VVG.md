@@ -16,6 +16,8 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Speed limit voice | "Speed limit 45." whenever sunnypilot's speed limit (car sign reading + map data) changes and holds for 2 s |
 | Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
 | Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Later (hides after 20 s) |
+| Pothole marks | A pothole button at the top right of the road view. Tap it right after you hit one: it turns green, says "Pothole marked." and saves the GPS spot and your direction. Next time you drive that way, about 7 s before the spot (40-250 m), it says "Pothole ahead." Works without navigation |
+| Car ahead icon | With stock ACC (sunnypilot not controlling gas and brakes), a car icon sits on the vehicle ahead in your lane, placed from the camera model's lead detection |
 
 ## Install
 
@@ -43,6 +45,9 @@ The card shows only when navigation is on, no destination is set, there is a GPS
 
 Optional: to route through your own Mapbox account instead of comma's map proxy, SSH in and run
 `echo -n "pk.your_token" > /data/params/d/MapboxToken`.
+
+Pothole marks are kept on the device in the `NavPotholes` setting (up to 500; a new mark within 20 m of an old one replaces it).
+To erase them all, SSH in and run `rm /data/params/d/NavPotholes`.
 
 ## Uninstall
 
@@ -72,12 +77,15 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
 | `tools/nav_voice/generate_clips.py` | **New.** Regenerates the clips with the Piper LibriTTS voice (CC BY 4.0) |
 | `selfdrive/ui/mici/onroad/nav_icons.py` | **New.** Maneuver and lane icons |
 | `selfdrive/ui/mici/onroad/nav_prompt.py` | **New.** The "Go home?" card; shown from `augmented_road_view.py` |
+| `selfdrive/navigation/potholes.py` | **New.** Saving pothole marks and deciding when to say "Pothole ahead." |
+| `selfdrive/ui/mici/onroad/pothole_button.py` | **New.** The pothole button; shown from `augmented_road_view.py` |
+| `selfdrive/ui/mici/onroad/lead_car.py` | **New.** The car ahead icon; drawn from `model_renderer.py` when there is no lead bar |
 | `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
 | `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token, away-from-home check |
 | `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
-| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork` |
+| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `PotholeMarksEnabled`, `LeadCarIconEnabled` |
 | `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
-| `selfdrive/navigation/tests/test_voice.py`, `test_navigation.py` | Tests for the above |
+| `selfdrive/navigation/tests/test_voice.py`, `test_potholes.py`, `test_navigation.py` | Tests for the above |
 
 ## Limits
 
@@ -85,5 +93,8 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
   Mapbox's routes and lane data are good in the US but can differ from Google's.
 - Spoken prompts use fixed phrases; street names are shown on screen, not spoken.
 - Navigation (alpha) is a sunnypilot development feature, so this is a development branch, not a release.
+- Pothole marks are only the spots you mark yourself; nothing detects potholes automatically, and the marks are not shared.
+- The car ahead icon shows only the vehicle in your lane. The 2022+ Civic has no front radar, the driving model tracks only the car in your
+  path, and sunnypilot doesn't read the Civic's blind spot sensors, so cars in other lanes get no icons.
 
 Voice: Piper "en-us-libritts-high", trained on LibriTTS (CC BY 4.0, http://www.openslr.org/60/).

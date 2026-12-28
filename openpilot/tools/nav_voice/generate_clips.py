@@ -43,13 +43,15 @@ def main():
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument('--model', required=True, help='Piper .onnx voice (its .onnx.json must sit next to it)')
   parser.add_argument('--speaker', type=int, default=0, help='speaker id for multi-speaker voices')
+  parser.add_argument('--only', nargs='+', choices=sorted(CLIPS), metavar='NAME', help='regenerate just these clips')
   args = parser.parse_args()
 
   voice = PiperVoice.load(args.model)
   os.makedirs(CLIP_DIR, exist_ok=True)
-  for name, text in CLIPS.items():
-    synthesize(voice, text, args.speaker).tofile(os.path.join(CLIP_DIR, f'{name}.pcm'))
-  print(f'wrote {len(CLIPS)} clips to {os.path.relpath(CLIP_DIR, BASEDIR)}')
+  names = args.only or list(CLIPS)
+  for name in names:
+    synthesize(voice, CLIPS[name], args.speaker).tofile(os.path.join(CLIP_DIR, f'{name}.pcm'))
+  print(f'wrote {len(names)} clips to {os.path.relpath(CLIP_DIR, BASEDIR)}')
 
 
 if __name__ == '__main__':

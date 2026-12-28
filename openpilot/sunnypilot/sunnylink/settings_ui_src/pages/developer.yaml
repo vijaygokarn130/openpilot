@@ -84,6 +84,20 @@ sections:
     visibility:
     - {type: capability, field: device_type, equals: mici}
     - $ref: '#/macros/release_branches_hide'
+  - key: PotholeMarksEnabled
+    widget: toggle
+    title: 'Pothole Marks'
+    description: Show the pothole button while driving, and say "Pothole ahead" near a spot you marked.
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
+  - key: LeadCarIconEnabled
+    widget: toggle
+    title: 'Car Ahead Icon'
+    description: Draw a car icon on the vehicle ahead in your lane, as the camera sees it.
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
   - key: ShowDebugInfo
     widget: toggle
     title: UI Debug Mode
