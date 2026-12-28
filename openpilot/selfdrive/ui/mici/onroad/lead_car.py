@@ -10,8 +10,8 @@ CAR_WIDTH = 1.8   # m
 CAR_HEIGHT = 1.4  # m
 MIN_DISTANCE = 2.0  # m
 
-BODY, CABIN, GLASS = rl.Color(235, 240, 244, 255), rl.Color(205, 214, 222, 255), rl.Color(26, 44, 56, 255)
-TAIL, TIRE, SHADOW = rl.Color(232, 45, 45, 255), rl.Color(10, 12, 14, 255), rl.Color(0, 0, 0, 255)
+SILVER, SILVER_DARK, SHINE = rl.Color(196, 201, 206, 255), rl.Color(150, 157, 164, 255), rl.Color(236, 240, 243, 255)
+GLASS, TAIL, TIRE, SHADOW = rl.Color(24, 34, 44, 255), rl.Color(222, 30, 38, 255), rl.Color(10, 12, 14, 255), rl.Color(0, 0, 0, 255)
 
 
 def lead_car_corners(d_rel: float, y: float, z_ground: float) -> np.ndarray:
@@ -36,18 +36,22 @@ def draw_lead_car(box: np.ndarray, alpha: float) -> None:
     return
   rl.draw_ellipse(int(left + w / 2), int(bottom), w * 0.58, max(h * 0.07, 1.0), _fade(SHADOW, 0.45 * alpha))
   if w < 14:  # far away: a simple block reads better than detail
-    rl.draw_rectangle_rounded(rl.Rectangle(left, top + h * 0.2, w, h * 0.8), 0.4, 6, _fade(BODY, alpha))
+    rl.draw_rectangle_rounded(rl.Rectangle(left, top + h * 0.25, w, h * 0.75), 0.4, 6, _fade(SILVER, alpha))
     return
 
-  tire_w, tire_h = w * 0.16, h * 0.18
-  for x in (left + w * 0.06, right - w * 0.06 - tire_w):
+  # a silver compact sedan from behind: low and wide, fastback roof, thin wraparound tail lights, no badge
+  tire_w, tire_h = w * 0.15, h * 0.16
+  for x in (left + w * 0.07, right - w * 0.07 - tire_w):
     rl.draw_rectangle_rounded(rl.Rectangle(x, bottom - tire_h, tire_w, tire_h), 0.4, 6, _fade(TIRE, alpha))
-  cabin = rl.Rectangle(left + w * 0.15, top, w * 0.70, h * 0.52)
-  rl.draw_rectangle_rounded(cabin, 0.55, 8, _fade(CABIN, alpha))
-  rl.draw_rectangle_rounded(rl.Rectangle(cabin.x + w * 0.06, top + h * 0.08, cabin.width - w * 0.12, h * 0.30), 0.5, 8, _fade(GLASS, alpha))
-  body = rl.Rectangle(left, top + h * 0.40, w, h * 0.45)
-  rl.draw_rectangle_rounded(body, 0.45, 8, _fade(BODY, alpha))
-  light_w, light_h = w * 0.18, h * 0.10
-  for x in (left + w * 0.05, right - w * 0.05 - light_w):
-    rl.draw_rectangle_rounded(rl.Rectangle(x, body.y + h * 0.08, light_w, light_h), 0.6, 6, _fade(TAIL, alpha))
-  rl.draw_rectangle_rounded(rl.Rectangle(left + w * 0.34, body.y + h * 0.24, w * 0.32, h * 0.09), 0.3, 4, _fade(GLASS, 0.6 * alpha))  # plate
+  cabin = rl.Rectangle(left + w * 0.17, top + h * 0.06, w * 0.66, h * 0.46)
+  rl.draw_rectangle_rounded(cabin, 0.7, 10, _fade(SILVER_DARK, alpha))
+  rl.draw_rectangle_rounded(rl.Rectangle(cabin.x + w * 0.05, cabin.y + h * 0.07, cabin.width - w * 0.10, h * 0.25), 0.6, 10, _fade(GLASS, alpha))
+  body = rl.Rectangle(left, top + h * 0.42, w, h * 0.44)
+  rl.draw_rectangle_rounded(body, 0.5, 10, _fade(SILVER, alpha))
+  rl.draw_rectangle_rounded(rl.Rectangle(left + w * 0.04, body.y + h * 0.03, w * 0.92, max(h * 0.04, 1.0)), 1.0, 6, _fade(SHINE, 0.8 * alpha))  # trunk lip
+  light_w, light_h = w * 0.30, max(h * 0.065, 1.5)
+  for x, outer in ((left + w * 0.02, left + w * 0.02), (right - w * 0.02 - light_w, right - w * 0.02 - w * 0.05)):
+    rl.draw_rectangle_rounded(rl.Rectangle(x, body.y + h * 0.10, light_w, light_h), 1.0, 6, _fade(TAIL, alpha))
+    rl.draw_rectangle_rounded(rl.Rectangle(outer, body.y + h * 0.10, w * 0.05, h * 0.13), 0.8, 6, _fade(TAIL, alpha))  # wraps the corner
+  rl.draw_rectangle_rounded(rl.Rectangle(left + w * 0.36, body.y + h * 0.24, w * 0.28, h * 0.09), 0.3, 4, _fade(SHINE, 0.9 * alpha))  # plate
+  rl.draw_rectangle_rounded(rl.Rectangle(left + w * 0.10, bottom - h * 0.20, w * 0.80, h * 0.06), 0.8, 6, _fade(SILVER_DARK, alpha))  # bumper
