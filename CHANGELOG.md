@@ -12,8 +12,10 @@ vvg 2027.001.000 (2026-12-27)
 * Speed limit voice: says the new limit ("Speed limit 45.") when sunnypilot's speed limit changes and holds for 2 seconds
 * Pothole marks: tap the new pothole button on the road view right after you hit one; it says "Pothole marked." and saves the GPS spot; next time you drive that way it says "Pothole ahead." about 7 seconds before it
 * Light and car ahead voice: after sunnypilot's green light or lead departure chime, says "Light is green." or "Car ahead is moving." (turn those alerts on in sunnylink > Visuals)
+* Road watch voice: "Car ahead is close." and "Stop ahead." (the driving model expects a stop; it doesn't know the light's color)
+* Blind spot reminder: "Check your left blind spot." with the turn signal on above 25 mph
 * Car ahead icon: with stock ACC, a car icon on the vehicle ahead in your lane (from the camera model)
-* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice, pothole marks, car ahead icon, light and car ahead voice
+* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice, pothole marks, car ahead icon, light and car ahead voice, road watch voice, blind spot reminder
 * Driving models and sunnylink are unchanged from sunnypilot: pick any model in Settings > Models or from the sunnylink dashboard
 * Voice clips are prerecorded on the device (Piper TTS, en-us libritts-high voice, CC BY 4.0); no internet needed to speak
 * Install, uninstall and the full change list: VVG.md

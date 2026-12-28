@@ -40,6 +40,9 @@ CLIPS = {
   'lane_middle': 'Use the middle lane.', 'lane_middle_plural': 'Use the middle lanes.',
   'pothole_ahead': 'Pothole ahead.', 'pothole_marked': 'Pothole marked.',
   'green_light': 'Light is green.', 'lead_departed': 'Car ahead is moving.',
+  'car_close': 'Car ahead is close.', 'stop_ahead': 'Stop ahead.',
+  'blindspot_left': 'Car in your left blind spot.', 'blindspot_right': 'Car in your right blind spot.',
+  'check_left': 'Check your left blind spot.', 'check_right': 'Check your right blind spot.',
   **{f'speed_limit_{v}_mph': f'Speed limit {v}.' for v in range(5, 90, 5)},
   **{f'speed_limit_{v}_kph': f'Speed limit {v}.' for v in range(10, 140, 10)},
 }

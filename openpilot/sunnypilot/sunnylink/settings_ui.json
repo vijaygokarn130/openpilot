@@ -1993,6 +1993,48 @@
               ]
             },
             {
+              "key": "RoadVoiceEnabled",
+              "widget": "toggle",
+              "title": "Road Watch Voice",
+              "description": "Say \"Car ahead is close\" and \"Stop ahead\". An aid only: it can miss things.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "BlinkerVoiceEnabled",
+              "widget": "toggle",
+              "title": "Blind Spot Reminder",
+              "description": "With the turn signal on above 25 mph, remind you to check that blind spot.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
               "key": "ShowDebugInfo",
               "widget": "toggle",
               "title": "UI Debug Mode"

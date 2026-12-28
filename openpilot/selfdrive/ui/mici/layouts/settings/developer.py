@@ -98,6 +98,10 @@ class DeveloperLayoutMici(NavScroller):
                                             description="Draw a car icon on the vehicle ahead in your lane, as the camera sees it.")
     self._traffic_voice_toggle = BigParamControl("light & car ahead voice", "TrafficVoiceEnabled",
                                                  description="Say \"Light is green\" or \"Car ahead is moving\" after those chimes (turn them on in Visuals).")
+    self._road_voice_toggle = BigParamControl("road watch voice", "RoadVoiceEnabled",
+                                              description="Say \"Car ahead is close\" and \"Stop ahead\". An aid only: it can miss things.")
+    self._blinker_voice_toggle = BigParamControl("blind spot reminder", "BlinkerVoiceEnabled",
+                                                 description="With the turn signal on above 25 mph, remind you to check that blind spot.")
     self._debug_mode_toggle = BigParamControl("ui debug mode", "ShowDebugInfo",
                                               toggle_callback=lambda checked: (gui_app.set_show_touches(checked), gui_app.set_show_fps(checked)),
                                               description="Show touch locations and the UI frame rate.")
@@ -119,6 +123,8 @@ class DeveloperLayoutMici(NavScroller):
       self._pothole_toggle,
       self._lead_car_toggle,
       self._traffic_voice_toggle,
+      self._road_voice_toggle,
+      self._blinker_voice_toggle,
     ])
 
     # Toggle lists
@@ -138,6 +144,8 @@ class DeveloperLayoutMici(NavScroller):
       ("PotholeMarksEnabled", self._pothole_toggle),
       ("LeadCarIconEnabled", self._lead_car_toggle),
       ("TrafficVoiceEnabled", self._traffic_voice_toggle),
+      ("RoadVoiceEnabled", self._road_voice_toggle),
+      ("BlinkerVoiceEnabled", self._blinker_voice_toggle),
     )
     onroad_blocked_toggles = (self._adb_toggle, self._joystick_toggle)
     release_blocked_toggles = (self._joystick_toggle, self._long_maneuver_toggle, self._lat_maneuver_toggle, self._alpha_long_toggle, self._navigation_toggle)

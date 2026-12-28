@@ -1,4 +1,4 @@
-"""Plays the spoken navigation, speed limit, pothole and traffic prompts through soundd's audio stream."""
+"""Plays the spoken navigation, speed limit, pothole, traffic and road-watch prompts through soundd's audio stream."""
 import os
 import threading
 import time
@@ -8,6 +8,7 @@ import numpy as np
 from openpilot.common.basedir import BASEDIR
 from openpilot.selfdrive.navigation.helpers import latest_gps_source
 from openpilot.selfdrive.navigation.potholes import PotholeWarner, valid_marks
+from openpilot.selfdrive.navigation.road_voice import RoadVoice
 from openpilot.selfdrive.navigation.voice import CLIPS, NavVoice
 
 CLIP_DIR = os.path.join(BASEDIR, "openpilot/selfdrive/assets/sounds/nav_voice")
@@ -31,6 +32,7 @@ class VoicePlayer:
     self.params = params
     self.sample_rate = sample_rate
     self.voice = NavVoice()
+    self.road = RoadVoice()
     self.clips = {name: load_clip(os.path.join(CLIP_DIR, f'{name}.pcm'), sample_rate)
                   for name in CLIPS if os.path.isfile(os.path.join(CLIP_DIR, f'{name}.pcm'))}
     self._lock = threading.Lock()
@@ -38,6 +40,7 @@ class VoicePlayer:
     self._position = 0
     self._frame = 0
     self.nav_enabled = self.limit_enabled = self.potholes_enabled = self.traffic_enabled = True
+    self.road_enabled = self.blinker_enabled = True
     self._chime_active = False
     self._pending: tuple[str, float] | None = None  # (clip, when) waiting for the chime to finish
     self.metric = False
@@ -58,6 +61,10 @@ class VoicePlayer:
     with self._lock:
       self._buffer = np.zeros(0, dtype=np.float32)
       self._position = 0
+
+  def busy(self) -> bool:
+    with self._lock:
+      return self._position < len(self._buffer)
 
   def read(self, frames: int, volume: float) -> np.ndarray:
     """The next `frames` samples to mix into the audio stream (called from the audio callback)."""
@@ -95,14 +102,32 @@ class VoicePlayer:
     self._pending = None
     return [clip] if now - when <= E2E_MAX_DELAY else []
 
+  def _road(self, sm, busy: bool) -> list[str]:
+    """At most one road-watch prompt; none while anything else is playing."""
+    now = time.monotonic()
+    car = sm['carState']
+    lead_ok = sm.valid['radarState'] and sm.alive['radarState']
+    lead = sm['radarState'].leadOne
+    names = []
+    if self.road_enabled:
+      names += self.road.car_close(lead_ok and lead.present, lead.dRel, lead.vRel, car.vEgo, car.brakePressed, busy, now)
+      plan = sm['modelV2'].velocity.x
+      model_ok = lead_ok and sm.valid['modelV2'] and sm.alive['modelV2'] and len(plan) > 0
+      names += self.road.stop_ahead(model_ok, plan[-1] if model_ok else 0.0, lead.present, car.vEgo, car.brakePressed, busy or bool(names), now)
+    if self.blinker_enabled:
+      names += self.road.blinker(car.leftBlinker, car.rightBlinker, car.leftBlindspot, car.rightBlindspot, car.vEgo, busy or bool(names))
+    return names
+
   def update(self, sm, quiet: bool, alert_sounding: bool = False) -> None:
     """Call at soundd's loop rate with a SubMaster that has navInstruction, carState, longitudinalPlanSP,
-    gpsLocation, gpsLocationExternal, selfdriveState and radarState."""
+    gpsLocation, gpsLocationExternal, selfdriveState, radarState and modelV2."""
     if self._frame % PARAMS_PERIOD == 0:
       self.nav_enabled = self.params.get_bool("NavVoiceEnabled")
       self.limit_enabled = self.params.get_bool("SpeedLimitVoiceEnabled")
       self.potholes_enabled = self.params.get_bool("PotholeMarksEnabled")
       self.traffic_enabled = self.params.get_bool("TrafficVoiceEnabled")
+      self.road_enabled = self.params.get_bool("RoadVoiceEnabled")
+      self.blinker_enabled = self.params.get_bool("BlinkerVoiceEnabled")
       self.metric = self.params.get_bool("IsMetric")
     names = self._read_marks() if self.potholes_enabled and self._frame % MARKS_PERIOD == 0 else []
     self._frame += 1
@@ -126,3 +151,4 @@ class VoicePlayer:
       if self.potholes.update(gps.latitude, gps.longitude, gps.bearingDeg, gps.speed, time.monotonic()):
         names.append('pothole_ahead')
     self.say(names)
+    self.say(self._road(sm, busy=alert_sounding or self.busy()))  # last, so it can't hold up the prompts above

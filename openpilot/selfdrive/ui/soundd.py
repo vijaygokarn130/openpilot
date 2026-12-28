@@ -198,7 +198,7 @@ class Soundd(QuietMode):
     micd.patch_sounddevice(sd)
 
     sm = messaging.SubMaster(['selfdriveState', 'selfdriveStateSP', 'soundPressure', 'navInstruction', 'carState', 'longitudinalPlanSP',
-                               'gpsLocation', 'gpsLocationExternal', 'radarState'])
+                               'gpsLocation', 'gpsLocationExternal', 'radarState', 'modelV2'])
 
     with self.get_stream(sd) as stream:
       rk = Ratekeeper(20)
