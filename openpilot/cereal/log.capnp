@@ -2456,6 +2456,7 @@ struct NavInstruction {
   speedLimitSign @11 :SpeedLimitSign;
 
   allManeuvers @12 :List(Maneuver);
+  roadAlert @13 :Text;  # vvg: voice clip for a sign or incident coming up on the route
 
   struct Lane {
     directions @0 :List(Direction);

@@ -2035,6 +2035,48 @@
               ]
             },
             {
+              "key": "SignVoiceEnabled",
+              "widget": "toggle",
+              "title": "Road Sign Voice",
+              "description": "While navigating, say closures, road work, crashes, stop and yield signs and railroad crossings on your route (map data).",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "LoudVoiceEnabled",
+              "widget": "toggle",
+              "title": "Loud Voice",
+              "description": "Play voice prompts at full volume. Off: they follow the cabin noise.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
               "key": "ShowDebugInfo",
               "widget": "toggle",
               "title": "UI Debug Mode"

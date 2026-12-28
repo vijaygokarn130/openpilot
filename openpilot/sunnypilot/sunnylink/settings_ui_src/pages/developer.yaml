@@ -119,6 +119,20 @@ sections:
     visibility:
     - {type: capability, field: device_type, equals: mici}
     - $ref: '#/macros/release_branches_hide'
+  - key: SignVoiceEnabled
+    widget: toggle
+    title: 'Road Sign Voice'
+    description: While navigating, say closures, road work, crashes, stop and yield signs and railroad crossings on your route (map data).
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
+  - key: LoudVoiceEnabled
+    widget: toggle
+    title: 'Loud Voice'
+    description: 'Play voice prompts at full volume. Off: they follow the cabin noise.'
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
   - key: ShowDebugInfo
     widget: toggle
     title: UI Debug Mode

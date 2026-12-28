@@ -10,7 +10,8 @@ from openpilot.common.params import Params
 from openpilot.common.realtime import Ratekeeper
 from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.navigation.helpers import lane_guidance, latest_gps_source, route_exclusions
-from openpilot.selfdrive.navigation.route import along_path, local_meters
+from openpilot.selfdrive.navigation.road_alerts import RoadAlerts
+from openpilot.selfdrive.navigation.route import along_path, cumulative_distance, local_meters
 
 REROUTE_DISTANCE = 25
 MANEUVER_TRANSITION_THRESHOLD = 10
@@ -42,6 +43,8 @@ class RouteEngine:
 
     self.last_position = None  # (longitude, latitude)
     self.last_bearing = None
+    self.last_speed = 0.0
+    self.road_alerts = RoadAlerts()
 
     self.nav_destination = None
     self.step_idx = None
@@ -63,6 +66,7 @@ class RouteEngine:
     if source is not None:
       gps = self.sm[source]
       self.last_position, self.last_bearing = (gps.longitude, gps.latitude), gps.bearingDeg
+      self.last_speed = gps.speed
     route = self.route
     try:
       self.recompute_route(gps_ok=source is not None)
@@ -135,6 +139,7 @@ class RouteEngine:
         self.route = r['routes'][0]['legs'][0]['steps']
         self.route_geometry = [np.array(step['geometry']['coordinates'], dtype=np.float64).reshape((-1, 2)) for step in self.route]
         self.step_idx = 0
+        self.set_road_alerts(r['routes'][0]['legs'][0])
       else:
         cloudlog.warning("Got empty route response")
         self.clear_route()
@@ -142,6 +147,13 @@ class RouteEngine:
     except requests.exceptions.RequestException:
       cloudlog.exception("failed to get route")
       self.clear_route()
+
+  def set_road_alerts(self, leg):
+    try:
+      self.road_alerts.set_route(leg, self.route_geometry)
+    except Exception:
+      cloudlog.exception("vvg: road alerts error")  # an add-on bug must never stop navigation
+      self.road_alerts.alerts = []
 
   def send_instruction(self):
     msg = messaging.new_message('navInstruction', valid=True)
@@ -171,6 +183,10 @@ class RouteEngine:
     msg.navInstruction.distanceRemaining = step['distance'] * remaining + sum(s['distance'] for s in future)
     msg.navInstruction.timeRemaining = step['duration'] * remaining + sum(s['duration'] for s in future)
 
+    if self.road_alerts.alerts:
+      progress = sum(float(cumulative_distance(path)[-1]) for path in self.route_geometry[:self.step_idx]) + along_geometry
+      msg.navInstruction.roadAlert = self.road_alerts.next(progress, self.last_speed)
+
     self.pm.send('navInstruction', msg)
 
     # Transition to next route segment
@@ -197,6 +213,7 @@ class RouteEngine:
     self.route_geometry = None
     self.step_idx = None
     self.nav_destination = None
+    self.road_alerts.clear()
 
   def should_recompute(self):
     if self.step_idx is None:
