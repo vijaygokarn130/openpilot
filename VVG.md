@@ -1,0 +1,63 @@
+# vvg-honda-civic-2025
+
+A small, display-and-voice-only add-on to [sunnypilot](https://github.com/sunnypilot/sunnypilot) for a **comma four** in a **2025 Honda Civic**
+(the Civic 2022-26 is already fully supported by stock sunnypilot, so there are no car changes).
+
+None of these changes touch steering, gas, brakes or the driving model. They only change what the screen shows and what the speaker says.
+
+## What it adds
+
+| Feature | What you get |
+|---|---|
+| Turn-by-turn icons | Sharp vector arrows for left, right, slight, sharp, U-turn, fork, exit, merge, roundabout and arrival, with a soft glow |
+| Lane guidance | A row of lane arrows above the map; the lanes that lead to your next turn are highlighted green |
+| Street name | The road you turn onto, under the distance |
+| Voice prompts | "In 1000 feet, turn right. Use the right lane." about 25 s before a turn, then "Turn right." just before it |
+| Speed limit voice | "Speed limit 45." whenever sunnypilot's speed limit (car sign reading + map data) changes and holds for 2 s |
+| Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
+
+## Install
+
+1. On the comma four: **Settings → Software → Uninstall** (or a factory reset), then at the setup screen choose **Custom Software** and enter:
+
+   ```
+   installer.comma.ai/vijaygokarn130/vvg-honda-civic-2025
+   ```
+2. After it boots, open **Settings → Developer** and turn on **navigation (alpha)**. The other toggles below it (avoid highways, avoid tolls,
+   voice prompts, speed limit voice) are on by default. The same toggles are in the sunnylink app under Developer.
+3. Set a destination from **comma connect** (connect.comma.ai on your phone or computer) → your device → navigation. This is the same
+   destination flow stock sunnypilot's navigation uses; check that your comma connect account shows it.
+
+Optional: to route through your own Mapbox account instead of comma's map proxy, SSH in and run
+`echo -n "pk.your_token" > /data/params/d/MapboxToken`.
+
+## Uninstall
+
+Uninstall from **Settings → Software**, then reinstall stock sunnypilot from the setup screen with the install URL listed on sunnypilot's
+site for the comma four.
+The add-on leaves nothing behind except five unused settings values.
+
+## What changed (all in `openpilot/`)
+
+| File | Change |
+|---|---|
+| `selfdrive/navigation/voice.py` | **New.** When to speak and which clips to say (turns, lanes, speed limits) |
+| `selfdrive/navigation/voice_player.py` | **New.** Loads the clips and plays them through soundd's audio stream |
+| `selfdrive/assets/sounds/nav_voice/*.pcm` | **New.** 66 prerecorded voice clips (raw 16 kHz PCM, kept out of Git LFS) |
+| `tools/nav_voice/generate_clips.py` | **New.** Regenerates the clips with the Piper LibriTTS voice (CC BY 4.0) |
+| `selfdrive/ui/mici/onroad/nav_icons.py` | **New.** Maneuver and lane icons |
+| `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
+| `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token |
+| `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
+| `common/params_keys.h` | Five settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken` |
+| `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
+| `selfdrive/navigation/tests/test_voice.py`, `test_navigation.py` | Tests for the above |
+
+## Limits
+
+- Routing and lane data come from Mapbox (via comma's proxy), not Google Maps or Waze: neither offers lane guidance to a device like this.
+  Mapbox's routes and lane data are good in the US but can differ from Google's.
+- Spoken prompts use fixed phrases; street names are shown on screen, not spoken.
+- Navigation (alpha) is a sunnypilot development feature, so this is a development branch, not a release.
+
+Voice: Piper "en-us-libritts-high", trained on LibriTTS (CC BY 4.0, http://www.openslr.org/60/).

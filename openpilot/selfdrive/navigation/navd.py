@@ -9,7 +9,7 @@ from openpilot.common.api import API_HOST, Api
 from openpilot.common.params import Params
 from openpilot.common.realtime import Ratekeeper
 from openpilot.common.swaglog import cloudlog
-from openpilot.selfdrive.navigation.helpers import latest_gps_source
+from openpilot.selfdrive.navigation.helpers import lane_guidance, latest_gps_source, route_exclusions
 from openpilot.selfdrive.navigation.route import along_path, local_meters
 
 REROUTE_DISTANCE = 25
@@ -31,6 +31,7 @@ def set_banner(instruction, banners, distance_to_maneuver):
   instruction.maneuverModifier = primary.get('modifier') or ''
   if banner.get('secondary') is not None:
     instruction.maneuverSecondaryText = banner['secondary']['text']
+  instruction.lanes = lane_guidance(banner)
 
 
 class RouteEngine:
@@ -50,7 +51,8 @@ class RouteEngine:
     self.recompute_hold = 0
     self.reroute_counter = 0
 
-    self.mapbox_token = os.environ.get("MAPBOX_TOKEN")
+    # Your own Mapbox token (optional): the MapboxToken param or MAPBOX_TOKEN. Without one, comma's proxy is used.
+    self.mapbox_token = self.params.get("MapboxToken") or os.environ.get("MAPBOX_TOKEN")
     self.api = Api(self.params.get("DongleId")) if self.mapbox_token is None else None
     self.mapbox_host = "https://api.mapbox.com" if self.mapbox_token is not None else API_HOST.rstrip('/') + '/v1/nav'
 
@@ -114,6 +116,9 @@ class RouteEngine:
       'alternatives': 'false',
       'language': lang,
     }
+    exclusions = route_exclusions(self.params)
+    if exclusions is not None:
+      params['exclude'] = exclusions
     if self.last_bearing is not None:
       params['bearings'] = f"{(self.last_bearing + 360) % 360:.0f},90;"
 

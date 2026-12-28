@@ -1,4 +1,3 @@
-import itertools
 import numpy as np
 import raylib_nb as rl
 
@@ -7,6 +6,7 @@ from openpilot.cereal.visionipc import VisionStreamType
 from openpilot.common.constants import CV
 from openpilot.selfdrive.navigation.helpers import latest_gps_source
 from openpilot.selfdrive.navigation.renderer import EGO, ROUTE_INTENSITY, SIZE
+from openpilot.selfdrive.ui.mici.onroad.nav_icons import draw_lanes, draw_maneuver, maneuver_shape
 from openpilot.selfdrive.ui.onroad.cameraview import CONNECTION_RETRY_INTERVAL
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import FontWeight, TextAlignmentVertical
@@ -16,6 +16,8 @@ from openpilot.system.ui.widgets.label import UnifiedLabel, gui_label
 PANEL_WIDTH = 261
 STALE_SECONDS = 3
 MARKER_MARGIN = 18  # pixels kept below the ego so its marker stays visible
+HEADER_HEIGHT = 76
+LANES_HEIGHT = 34
 
 # Recolor the model's grayscale frame for people: dim the white roads and make the grey route pop. Only the route's
 # exact level (and its neighbors) is recolored, so antialiased road edges passing through that grey stay grey.
@@ -42,6 +44,7 @@ class NavigationPanel(Widget):
     self._eta_label = UnifiedLabel('', 34, FontWeight.BOLD, rl.WHITE, scroll=True)
     self._accent = rl.Color(155, 230, 185, 255)
     self._muted = rl.Color(162, 175, 185, 255)
+    self._faded = rl.Color(70, 84, 94, 255)
 
   def _update_state(self):
     if not self._client.is_connected():
@@ -82,25 +85,24 @@ class NavigationPanel(Widget):
     x, y = rect.x, rect.y
     rl.draw_rectangle_rec(rect, rl.Color(7, 13, 18, 255))
     instruction = ui_state.sm['navInstruction']
+    map_top = y + HEADER_HEIGHT
     if self.routing:
-      direction = instruction.maneuverModifier
-      flip = -1 if 'left' in direction else 1
-      # The maneuver arrow on a 1.4x grid, centered in the header's icon box, with round joins for the thick stroke.
-      if direction in ('straight', ''):
-        shape = [(0, 14), (0, -12), (-6, -5), (0, -12), (6, -5)]
-      else:
-        shape = [(-flip*9, 14), (-flip*9, -4), (-flip*2, -9), (flip*9, -9), (flip*3, -15), (flip*9, -9), (flip*3, -3)]
-      points = [rl.Vector2(x + 31 + 1.4*px, y + 30 + 1.4*py) for px, py in shape]
-      for a, b in itertools.pairwise(points):
-        rl.draw_line_ex(a, b, 7, self._accent)
-      for point in points:
-        rl.draw_circle_v(point, 3.5, self._accent)
-      gui_label(rl.Rectangle(x+64, y+11, rect.width-72, 40), format_distance(max(0, instruction.maneuverDistance)), 34, rl.WHITE, FontWeight.BOLD,
+      shape = maneuver_shape(instruction.maneuverType, instruction.maneuverModifier)
+      draw_maneuver(shape, rl.Vector2(x + 34, y + 38), 24, self._accent, self._faded, 7)
+      gui_label(rl.Rectangle(x+68, y+6, rect.width-76, 38), format_distance(max(0, instruction.maneuverDistance)), 34, rl.WHITE, FontWeight.BOLD,
                 alignment_vertical=TextAlignmentVertical.TOP)
+      street = instruction.maneuverPrimaryText or instruction.maneuverSecondaryText
+      gui_label(rl.Rectangle(x+68, y+44, rect.width-76, 26), street, 22, self._muted, FontWeight.MEDIUM, alignment_vertical=TextAlignmentVertical.TOP)
+      if len(instruction.lanes) and instruction.showFull:
+        lanes_rect = rl.Rectangle(x+8, map_top, rect.width-16, LANES_HEIGHT)
+        rl.draw_rectangle_rounded(lanes_rect, 0.3, 8, rl.Color(20, 30, 38, 255))
+        draw_lanes(instruction.lanes, rl.Rectangle(lanes_rect.x + 4, lanes_rect.y + 3, lanes_rect.width - 8, lanes_rect.height - 6),
+                   self._accent, self._faded)
+        map_top += LANES_HEIGHT + 4
     else:
       gui_label(rl.Rectangle(x+12, y+18, rect.width-24, 30), 'Waiting for route', 26, rl.WHITE, FontWeight.BOLD,
                 alignment_vertical=TextAlignmentVertical.TOP)
-    map_rect = rl.Rectangle(x+8, y+61, rect.width-16, rect.height-111)
+    map_rect = rl.Rectangle(x+8, map_top, rect.width-16, y + rect.height - 50 - map_top)
     rl.draw_rectangle_rec(map_rect, rl.BLACK)
     if self._texture is not None and self.map_ready:
       # A 1:1 crop of the model's frame, centered horizontally with the ego near the bottom.
