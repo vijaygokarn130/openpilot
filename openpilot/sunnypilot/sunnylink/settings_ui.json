@@ -1846,6 +1846,90 @@
               ]
             },
             {
+              "key": "NavAvoidHighways",
+              "widget": "toggle",
+              "title": "Navigation: Avoid Highways",
+              "description": "Plan routes without motorways.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "NavAvoidTolls",
+              "widget": "toggle",
+              "title": "Navigation: Avoid Tolls",
+              "description": "Plan routes without toll roads.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "NavVoiceEnabled",
+              "widget": "toggle",
+              "title": "Navigation: Voice Prompts",
+              "description": "Speak upcoming turns and which lane to use.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
+              "key": "SpeedLimitVoiceEnabled",
+              "widget": "toggle",
+              "title": "Speed Limit Voice",
+              "description": "Say the new speed limit when it changes.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
               "key": "ShowDebugInfo",
               "widget": "toggle",
               "title": "UI Debug Mode"

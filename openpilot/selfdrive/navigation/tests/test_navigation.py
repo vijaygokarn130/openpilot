@@ -92,6 +92,7 @@ def mapbox_response(steps):
 def route_engine(sm, pm, values):
   params = MagicMock()
   params.get.side_effect = values.get
+  params.get_bool.side_effect = lambda key: bool(values.get(key))
   params.remove.side_effect = lambda key: values.pop(key, None)
   with patch('openpilot.selfdrive.navigation.navd.Api') as api:
     api.return_value.get_token.return_value = 'test-token'
@@ -288,6 +289,7 @@ class TestRouteEngine(unittest.TestCase):
     self.assertEqual(get.call_args.args[0], 'https://api.commadotai.com/v1/nav/directions/v5/mapbox/driving-traffic/0,0;0.002,0')
     options = get.call_args.kwargs['params']
     self.assertEqual((options['access_token'], options['bearings'], options['language']), ('test-token', '90,90;', 'en'))
+    self.assertNotIn('exclude', options)
     self.assertEqual(len(self.last_message('navRoute').navRoute.coordinates), 5)
     self.engine.send_instruction()
     message = self.last_message('navInstruction')
@@ -309,6 +311,19 @@ class TestRouteEngine(unittest.TestCase):
       instruction = messaging.new_message('navInstruction').navInstruction
       set_banner(instruction, banners, distance)
       self.assertEqual((instruction.maneuverPrimaryText, instruction.maneuverSecondaryText, instruction.showFull), expected)
+
+  def test_avoid_highways_and_tolls(self):
+    self.values.update(NavAvoidHighways=True, NavAvoidTolls=True)
+    self.assertEqual(self.load_route().call_args.kwargs['params']['exclude'], 'motorway,toll')
+
+  def test_lanes(self):
+    banners = [{'distanceAlongGeometry': 100, 'primary': {'text': 'Main St', 'type': 'turn', 'modifier': 'right'},
+                'sub': {'components': [{'type': 'lane', 'directions': ['straight'], 'active': False},
+                                       {'type': 'lane', 'directions': ['right'], 'active': True, 'active_direction': 'right'}]}}]
+    instruction = messaging.new_message('navInstruction').navInstruction
+    set_banner(instruction, banners, 50)
+    self.assertEqual([(str(lane.directions[0]), lane.active, str(lane.activeDirection)) for lane in instruction.lanes],
+                     [('straight', False, 'none'), ('right', True, 'right')])
 
   def test_route_sent_on_change_and_periodically(self):
     sent = lambda: sum(call.args[0] == 'navRoute' for call in self.pm.send.call_args_list)  # noqa: E731
