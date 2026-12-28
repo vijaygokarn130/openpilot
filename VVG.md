@@ -50,6 +50,18 @@ Uninstall from **Settings → Software**, then reinstall stock sunnypilot from t
 site for the comma four.
 The add-on leaves nothing behind except a few unused settings values.
 
+## Driving models and sunnylink
+
+vvg does not change the model selector or sunnylink, so every model sunnypilot offers works here.
+
+- Pick a model on the device in **Settings → Models**, or from the sunnylink dashboard after pairing in **Settings → sunnylink**.
+- The default model on this build is **Scarab**. A big model (default **Springbock Model**) is only offered when an external GPU (chestnut) is plugged in.
+- After you install vvg, re-pair sunnylink if the dashboard shows the device as offline.
+
+## Release notes
+
+The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device shows them after an update.
+
 ## What changed (all in `openpilot/`)
 
 | File | Change |

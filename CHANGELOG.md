@@ -1,3 +1,20 @@
+vvg 2027.001.000 (2026-12-27)
+========================
+* Based on sunnypilot master 2027.001.000 (3a3173d). Display and voice only: no steering, gas, brake, car or driving-model changes
+* Navigation (needs Settings > Developer > navigation (alpha))
+  * New turn-by-turn icons: left, right, slight, sharp, U-turn, fork, exit, merge, roundabout and arrival, with a soft glow
+  * Lane guidance row above the map; the lanes for your next turn are highlighted green
+  * Street name of the road you turn onto, under the distance
+  * Voice prompts about 25 seconds before a turn ("In 1000 feet, turn right. Use the right lane.") and again just before it
+  * Avoid highways and avoid tolls, both on by default
+  * Saved Home and Work (NavHome / NavWork params); a "Go home?" card with Home, Work and Later when a drive starts away from home
+  * Optional MapboxToken param to plan routes with your own Mapbox token
+* Speed limit voice: says the new limit ("Speed limit 45.") when sunnypilot's speed limit changes and holds for 2 seconds
+* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice
+* Driving models and sunnylink are unchanged from sunnypilot: pick any model in Settings > Models or from the sunnylink dashboard
+* Voice clips are prerecorded on the device (Piper TTS, en-us libritts-high voice, CC BY 4.0); no internet needed to speak
+* Install, uninstall and the full change list: VVG.md
+
 sunnypilot Version 2026.003.000 (2026-12-27)
 ========================
 * What's Changed (sunnypilot/sunnypilot)
