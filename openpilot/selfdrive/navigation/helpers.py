@@ -1,4 +1,7 @@
+import math
 import time
+
+HOME_RADIUS = 300  # meters: closer than this counts as already there
 
 
 def latest_gps_source(sm) -> str | None:
@@ -32,3 +35,10 @@ def route_exclusions(params) -> str | None:
   """The Mapbox `exclude` option from the avoid highways and avoid tolls settings."""
   excluded = [name for key, name in (('NavAvoidHighways', 'motorway'), ('NavAvoidTolls', 'toll')) if params.get_bool(key)]
   return ','.join(excluded) or None
+
+
+def away_from(place: dict, latitude: float, longitude: float, radius: float = HOME_RADIUS) -> bool:
+  """Whether a GPS fix is farther than `radius` meters from a saved place ({latitude, longitude})."""
+  north = (latitude - place['latitude']) * 111319.49
+  east = (longitude - place['longitude']) * 111319.49 * math.cos(math.radians(latitude))
+  return math.hypot(north, east) > radius

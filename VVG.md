@@ -1,4 +1,4 @@
-# vvg-honda-civic-2025
+# vvg
 
 A small, display-and-voice-only add-on to [sunnypilot](https://github.com/sunnypilot/sunnypilot) for a **comma four** in a **2025 Honda Civic**
 (the Civic 2022-26 is already fully supported by stock sunnypilot, so there are no car changes).
@@ -15,18 +15,31 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Voice prompts | "In 1000 feet, turn right. Use the right lane." about 25 s before a turn, then "Turn right." just before it |
 | Speed limit voice | "Speed limit 45." whenever sunnypilot's speed limit (car sign reading + map data) changes and holds for 2 s |
 | Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
+| Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Not now (hides after 20 s) |
 
 ## Install
 
 1. On the comma four: **Settings → Software → Uninstall** (or a factory reset), then at the setup screen choose **Custom Software** and enter:
 
    ```
-   installer.comma.ai/vijaygokarn130/vvg-honda-civic-2025
+   installer.comma.ai/vijaygokarn130/vvg
    ```
 2. After it boots, open **Settings → Developer** and turn on **navigation (alpha)**. The other toggles below it (avoid highways, avoid tolls,
    voice prompts, speed limit voice) are on by default. The same toggles are in the sunnylink app under Developer.
 3. Set a destination from **comma connect** (connect.comma.ai on your phone or computer) → your device → navigation. This is the same
    destination flow stock sunnypilot's navigation uses; check that your comma connect account shows it.
+
+### Save Home and Work (once)
+
+Your addresses stay on the device, never in this repo. SSH in (Settings → Developer → SSH) and run, with your own coordinates
+(in Google Maps, press and hold a spot to copy them):
+
+```
+echo -n '{"latitude": HOME_LAT, "longitude": HOME_LON}' > /data/params/d/NavHome
+echo -n '{"latitude": WORK_LAT, "longitude": WORK_LON}' > /data/params/d/NavWork
+```
+
+The card shows only when navigation is on, no destination is set, there is a GPS fix and you are more than 300 m from Home.
 
 Optional: to route through your own Mapbox account instead of comma's map proxy, SSH in and run
 `echo -n "pk.your_token" > /data/params/d/MapboxToken`.
@@ -35,7 +48,7 @@ Optional: to route through your own Mapbox account instead of comma's map proxy,
 
 Uninstall from **Settings → Software**, then reinstall stock sunnypilot from the setup screen with the install URL listed on sunnypilot's
 site for the comma four.
-The add-on leaves nothing behind except five unused settings values.
+The add-on leaves nothing behind except a few unused settings values.
 
 ## What changed (all in `openpilot/`)
 
@@ -46,10 +59,11 @@ The add-on leaves nothing behind except five unused settings values.
 | `selfdrive/assets/sounds/nav_voice/*.pcm` | **New.** 66 prerecorded voice clips (raw 16 kHz PCM, kept out of Git LFS) |
 | `tools/nav_voice/generate_clips.py` | **New.** Regenerates the clips with the Piper LibriTTS voice (CC BY 4.0) |
 | `selfdrive/ui/mici/onroad/nav_icons.py` | **New.** Maneuver and lane icons |
+| `selfdrive/ui/mici/onroad/nav_prompt.py` | **New.** The "Go home?" card; shown from `augmented_road_view.py` |
 | `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
-| `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token |
+| `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token, away-from-home check |
 | `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
-| `common/params_keys.h` | Five settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken` |
+| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork` |
 | `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
 | `selfdrive/navigation/tests/test_voice.py`, `test_navigation.py` | Tests for the above |
 

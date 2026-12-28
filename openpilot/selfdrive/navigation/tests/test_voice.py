@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import MagicMock
 
-from openpilot.selfdrive.navigation.helpers import lane_guidance, route_exclusions
+from openpilot.selfdrive.navigation.helpers import away_from, lane_guidance, route_exclusions
 from openpilot.selfdrive.navigation.voice import CLIPS, NavVoice, SPEED_LIMIT_SETTLE_FRAMES, action_clip, distance_clip, lane_clip, speed_limit_clip
 from openpilot.selfdrive.navigation.voice_player import CLIP_DIR
 
@@ -70,6 +70,12 @@ class TestRouteHelpers(unittest.TestCase):
       {'directions': ['straight', 'slightRight'], 'active': True, 'activeDirection': 'slightRight'},
     ])
     self.assertEqual(lane_guidance({'primary': {'text': 'Main St'}}), [])
+
+  def test_away_from_home(self):
+    home = {'latitude': 33.0, 'longitude': -96.5}
+    self.assertFalse(away_from(home, 33.001, -96.5))  # 111 m: still home
+    self.assertTrue(away_from(home, 33.004, -96.5))   # 445 m
+    self.assertTrue(away_from(home, 33.0, -96.504))   # 373 m east
 
   def test_route_exclusions(self):
     for highways, tolls, expected in [(True, True, 'motorway,toll'), (True, False, 'motorway'), (False, False, None)]:
