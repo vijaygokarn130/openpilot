@@ -1,7 +1,7 @@
 """The "Go home?" card: shown once per drive when navigation is on, no destination is set and the car is away from home."""
 import raylib_nb as rl
 
-from openpilot.selfdrive.navigation.helpers import away_from, latest_gps_source
+from openpilot.selfdrive.navigation.helpers import away_from, latest_gps_source, saved_place
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import FontWeight, TextAlignment
 from openpilot.system.ui.widgets import Widget
@@ -45,7 +45,7 @@ class NavStartPrompt(Widget):
     source = latest_gps_source(ui_state.sm)
     if source is None:
       return  # wait for a GPS fix before deciding
-    self._home, self._work = ui_state.params.get("NavHome"), ui_state.params.get("NavWork")
+    self._home, self._work = saved_place(ui_state.params.get("NavHome")), saved_place(ui_state.params.get("NavWork"))
     gps = ui_state.sm[source]
     if self._home is None or not away_from(self._home, gps.latitude, gps.longitude):
       self._done = True  # no home saved, or already home

@@ -49,6 +49,12 @@ class VoicePlayer:
       self._buffer = np.concatenate([self._buffer[self._position:], *parts])
       self._position = 0
 
+  def clear(self) -> None:
+    """Drop whatever is queued or playing."""
+    with self._lock:
+      self._buffer = np.zeros(0, dtype=np.float32)
+      self._position = 0
+
   def read(self, frames: int, volume: float) -> np.ndarray:
     """The next `frames` samples to mix into the audio stream (called from the audio callback)."""
     out = np.zeros(frames, dtype=np.float32)
@@ -62,7 +68,7 @@ class VoicePlayer:
     """Reload the pothole marks; ["pothole_marked"] if one was just added."""
     marks = valid_marks(self.params.get("NavPotholes"))
     self.potholes.set_marks(marks)
-    newest = max((m.get('time', 0) for m in marks), default=0)
+    newest = max((m['time'] for m in marks if isinstance(m.get('time'), (int, float))), default=0)
     added = self._newest_mark is not None and newest > self._newest_mark
     self._newest_mark = newest
     return ['pothole_marked'] if added else []

@@ -140,7 +140,10 @@ class Soundd(QuietMode):
   def callback(self, data_out: np.ndarray, frames: int, time, status) -> None:
     if status:
       cloudlog.warning(f"soundd stream over/underflow: {status}")
-    data_out[:frames, 0] = np.clip(self.get_sound_data(frames) + self.voice.read(frames, self.current_volume), -1.0, 1.0)
+    sound = self.get_sound_data(frames)
+    if self.current_alert == AudibleAlert.none:  # alerts always win: no voice prompt plays over one
+      sound = np.clip(sound + self.voice.read(frames, self.current_volume), -1.0, 1.0)
+    data_out[:frames, 0] = sound
 
   def update_alert(self, new_alert):
     current_alert_played_once = self.current_alert == AudibleAlert.none or self.current_sound_frame >= len(self.loaded_sounds[self.current_alert])
@@ -206,7 +209,12 @@ class Soundd(QuietMode):
             self.current_volume = self.calculate_volume(float(self.spl_filter_weighted.x))
 
         self.get_audible_alert(sm)
-        self.voice.update(sm, quiet=self.enabled)
+        try:
+          if self.current_alert != AudibleAlert.none:
+            self.voice.clear()  # drop prompts that would play late, after the alert
+          self.voice.update(sm, quiet=self.enabled)
+        except Exception:
+          cloudlog.exception("vvg: voice prompt error")  # an add-on bug must never stop soundd
 
         # Ramp up immediate warning sounds over 4s
         if self.current_alert in RAMP_ALERTS:

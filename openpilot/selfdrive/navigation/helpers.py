@@ -37,6 +37,16 @@ def route_exclusions(params) -> str | None:
   return ','.join(excluded) or None
 
 
+def saved_place(value) -> dict | None:
+  """A NavHome/NavWork value if it is {latitude, longitude} with numbers in range, else None."""
+  if not isinstance(value, dict):
+    return None
+  lat, lon = value.get('latitude'), value.get('longitude')
+  if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (lat, lon)) or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+    return None
+  return {'latitude': float(lat), 'longitude': float(lon)}
+
+
 def away_from(place: dict, latitude: float, longitude: float, radius: float = HOME_RADIUS) -> bool:
   """Whether a GPS fix is farther than `radius` meters from a saved place ({latitude, longitude})."""
   north = (latitude - place['latitude']) * 111319.49

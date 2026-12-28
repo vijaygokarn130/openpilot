@@ -1,6 +1,7 @@
 import numpy as np
 import raylib_nb as rl
 from openpilot.cereal import log
+from openpilot.common.swaglog import cloudlog
 from opendbc.car.structs import car
 from openpilot.cereal.visionipc import VisionStreamType
 from openpilot.selfdrive.ui.ui_state import ui_state, UIStatus
@@ -301,9 +302,12 @@ class AugmentedRoadView(CameraView):
     if show_navigation:
       self._navigation.render(rl.Rectangle(self._content_rect.x + self._content_rect.width, self.rect.y, PANEL_WIDTH, self.rect.height))
 
-    self._nav_prompt.render(self._content_rect)
-    self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
-    self._pothole_button.render(self._content_rect)
+    try:  # vvg overlays: an add-on bug must never stop the UI
+      self._nav_prompt.render(self._content_rect)
+      self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
+      self._pothole_button.render(self._content_rect)
+    except Exception:
+      cloudlog.exception("vvg: overlay error")
     self._bookmark_icon.render(self.rect)
 
   def _render_offroad_text(self, rect: rl.Rectangle):

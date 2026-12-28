@@ -2,6 +2,7 @@ import numpy as np
 import raylib_nb as rl
 from openpilot.cereal import log
 from openpilot.common.filter_simple import FirstOrderFilter
+from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.controls.radard import RADAR_TO_CAMERA
 from openpilot.selfdrive.locationd.calibrationd import HEIGHT_INIT
 from openpilot.selfdrive.ui.ui_state import ui_state, UIStatus
@@ -167,12 +168,16 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
       self._lead_bars = [LeadVehicle(), LeadVehicle()]
       self._stop_point = StopPoint()
       if self._lead_car_enabled:
-        self._update_lead_car(sm)
-        draw_lead_car(self._lead_car.bar + self._draw_offset(), self._lead_car.fade_filter.x)
+        try:
+          self._update_lead_car(sm)
+          draw_lead_car(self._lead_car.bar + self._draw_offset(), self._lead_car.fade_filter.x)
+        except Exception:
+          cloudlog.exception("vvg: car ahead icon error")  # an add-on bug must never stop the UI
+          self._lead_car_enabled = False
 
   def _update_lead_car(self, sm):
     leads = list(sm['modelV2'].leadsV3)
-    present = len(leads) > 0 and leads[0].prob > 0.5
+    present = len(leads) > 0 and leads[0].prob > 0.5 and len(leads[0].x) > 0 and len(leads[0].y) > 0
     d_rel, y_rel = (leads[0].x[0], -leads[0].y[0]) if present else (0.0, 0.0)
     lane = self._path.raw_points
     visible = present and LEAD_CAR_MIN_DISTANCE < d_rel < MAX_DRAW_DISTANCE and len(lane) > 0

@@ -1,6 +1,11 @@
 import math
 import unittest
+from unittest.mock import MagicMock
 
+import numpy as np
+
+from openpilot.selfdrive.navigation.helpers import saved_place
+from openpilot.selfdrive.navigation.voice_player import VoicePlayer
 from openpilot.selfdrive.navigation.potholes import (MAX_MARKS, METERS_PER_DEGREE, PotholeWarner, add_mark, angle_between, valid_marks)
 
 ORIGIN = (40.0, -100.0)  # an arbitrary test spot
@@ -86,6 +91,28 @@ class TestPotholes(unittest.TestCase):
     warner = PotholeWarner()
     warner.set_marks([mark(0, 0, 0), mark(0, 30, 0), mark(0, 60, 0)])
     self.assertEqual(len(drive(warner, 0, 20.0, -400, 100)), 1)
+
+
+  def test_saved_place_rejects_bad_values(self):
+    self.assertEqual(saved_place({'latitude': 40, 'longitude': -100.5}), {'latitude': 40.0, 'longitude': -100.5})
+    for bad in (None, [], {'latitude': 40}, {'latitude': '40', 'longitude': -100}, {'latitude': True, 'longitude': 1},
+                {'latitude': 91, 'longitude': 0}, {'lat': 1, 'lon': 2}):
+      self.assertIsNone(saved_place(bad), bad)
+
+  def test_voice_player_marks_and_clear(self):
+    values = {'NavPotholes': None}
+    params = MagicMock()
+    params.get.side_effect = lambda key: values.get(key)
+    params.get_bool.return_value = True
+    player = VoicePlayer(params, 48000)
+    self.assertEqual(player._read_marks(), [])  # first read: nothing to announce
+    values['NavPotholes'] = [mark(0, 0, 0), {**mark(0, 100, 0), 'time': 'bad'}]
+    self.assertEqual(player._read_marks(), ['pothole_marked'])
+    self.assertEqual(player._read_marks(), [])
+    player.say(['pothole_ahead'])
+    self.assertGreater(np.abs(player.read(4800, 1.0)).max(), 0)
+    player.clear()
+    self.assertEqual(np.abs(player.read(4800, 1.0)).max(), 0)
 
 
 if __name__ == '__main__':

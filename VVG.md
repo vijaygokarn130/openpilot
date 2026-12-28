@@ -55,6 +55,17 @@ Uninstall from **Settings → Software**, then reinstall stock sunnypilot from t
 site for the comma four.
 The add-on leaves nothing behind except a few unused settings values.
 
+## Safety
+
+- Nothing here touches steering, gas, brakes, the driving model, car code, panda firmware or the safety code (`opendbc`, `panda`,
+  `selfdrive/controls`, `selfdrive/car`, `selfdrive/modeld`, `selfdrive/selfdrived` are identical to sunnypilot).
+- Alerts always win: no voice prompt plays while an alert sound is playing, and queued prompts are dropped when one starts. Quiet Mode
+  silences the prompts too.
+- If the add-on code ever hits an error, it is logged and skipped instead of stopping the screen or the sound process (either one stopping
+  would make sunnypilot raise a "process not running" alert).
+- Home, Work and pothole values typed in by hand are checked; a malformed one is ignored.
+- The pothole button is a tap target while driving, like stock's bookmark. Tap it only when it's safe, or have a passenger do it.
+
 ## Driving models and sunnylink
 
 vvg does not change the model selector or sunnylink, so every model sunnypilot offers works here.
