@@ -25,8 +25,10 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 1. On the comma four: **Settings → Software → Uninstall** (or a factory reset), then at the setup screen choose **Custom Software** and enter:
 
    ```
-   installer.comma.ai/vijaygokarn130/vvg
+   vijaygokarn130/vvg
    ```
+   The setup screen adds `installer.comma.ai/` for you. comma's installer expects the GitHub repo to be named `openpilot`, so rename
+   this fork to `openpilot` (GitHub → Settings → Repository name) before installing.
 2. After it boots, open **Settings → Developer** and turn on **navigation (alpha)**. The other toggles below it (avoid highways, avoid tolls,
    voice prompts, speed limit voice) are on by default. The same toggles are in the sunnylink app under Developer.
 3. Set a destination from **comma connect** (connect.comma.ai on your phone or computer) → your device → navigation. This is the same
