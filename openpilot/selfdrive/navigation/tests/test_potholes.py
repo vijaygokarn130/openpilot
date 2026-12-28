@@ -1,4 +1,5 @@
 import math
+import types
 import unittest
 from unittest.mock import MagicMock
 
@@ -113,6 +114,33 @@ class TestPotholes(unittest.TestCase):
     self.assertGreater(np.abs(player.read(4800, 1.0)).max(), 0)
     player.clear()
     self.assertEqual(np.abs(player.read(4800, 1.0)).max(), 0)
+
+
+  def test_traffic_voice_waits_for_the_chime(self):
+    params = MagicMock()
+    params.get.return_value = None
+    player = VoicePlayer(params, 48000)
+
+    def sm(alert: str, lead: bool):
+      msgs = {'selfdriveState': types.SimpleNamespace(alertType=alert),
+              'radarState': types.SimpleNamespace(leadOne=types.SimpleNamespace(present=lead))}
+      return _Msgs(msgs)
+
+    self.assertEqual(player._traffic(sm('', False), False), [])
+    self.assertEqual(player._traffic(sm('e2eChime/permanent', False), True), [])  # chime still playing
+    self.assertEqual(player._traffic(sm('e2eChime/permanent', False), False), ['green_light'])
+    self.assertEqual(player._traffic(sm('e2eChime/permanent', False), False), [])  # once per chime
+    player._traffic(sm('', True), False)
+    self.assertEqual(player._traffic(sm('e2eChime/permanent', True), False), ['lead_departed'])
+    self.assertEqual(player._traffic(sm('someOtherAlert/warning', True), False), [])
+
+
+class _Msgs:
+  def __init__(self, msgs):
+    self.msgs, self.valid = msgs, dict.fromkeys(msgs, True)
+
+  def __getitem__(self, key):
+    return self.msgs[key]
 
 
 if __name__ == '__main__':

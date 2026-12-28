@@ -1,4 +1,4 @@
-"""Spoken prompts: turn-by-turn guidance, speed limit changes and pothole warnings.
+"""Spoken prompts: turn-by-turn guidance, speed limit changes, pothole warnings, and the green light and car ahead chimes.
 
 Pure decision logic. It picks which prerecorded clips to say and when; soundd plays them.
 The clip texts below are the single source of truth for tools/nav_voice/generate_clips.py.
@@ -39,6 +39,7 @@ CLIPS = {
   'lane_right': 'Use the right lane.', 'lane_right_plural': 'Use the right lanes.',
   'lane_middle': 'Use the middle lane.', 'lane_middle_plural': 'Use the middle lanes.',
   'pothole_ahead': 'Pothole ahead.', 'pothole_marked': 'Pothole marked.',
+  'green_light': 'Light is green.', 'lead_departed': 'Car ahead is moving.',
   **{f'speed_limit_{v}_mph': f'Speed limit {v}.' for v in range(5, 90, 5)},
   **{f'speed_limit_{v}_kph': f'Speed limit {v}.' for v in range(10, 140, 10)},
 }

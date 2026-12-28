@@ -141,9 +141,16 @@ class Soundd(QuietMode):
     if status:
       cloudlog.warning(f"soundd stream over/underflow: {status}")
     sound = self.get_sound_data(frames)
-    if self.current_alert == AudibleAlert.none:  # alerts always win: no voice prompt plays over one
+    if not self.alert_sounding():  # alerts always win: no voice prompt plays over one
       sound = np.clip(sound + self.voice.read(frames, self.current_volume), -1.0, 1.0)
     data_out[:frames, 0] = sound
+
+  def alert_sounding(self) -> bool:
+    """Whether an alert sound is playing now. A one-shot chime that has finished doesn't count, even while its alert is still up."""
+    if self.current_alert == AudibleAlert.none:
+      return False
+    plays = sound_list[self.current_alert][1]
+    return plays is None or self.current_sound_frame < plays * len(self.loaded_sounds[self.current_alert])
 
   def update_alert(self, new_alert):
     current_alert_played_once = self.current_alert == AudibleAlert.none or self.current_sound_frame >= len(self.loaded_sounds[self.current_alert])
@@ -191,7 +198,7 @@ class Soundd(QuietMode):
     micd.patch_sounddevice(sd)
 
     sm = messaging.SubMaster(['selfdriveState', 'selfdriveStateSP', 'soundPressure', 'navInstruction', 'carState', 'longitudinalPlanSP',
-                               'gpsLocation', 'gpsLocationExternal'])
+                               'gpsLocation', 'gpsLocationExternal', 'radarState'])
 
     with self.get_stream(sd) as stream:
       rk = Ratekeeper(20)
@@ -210,9 +217,10 @@ class Soundd(QuietMode):
 
         self.get_audible_alert(sm)
         try:
-          if self.current_alert != AudibleAlert.none:
+          sounding = self.alert_sounding()
+          if sounding:
             self.voice.clear()  # drop prompts that would play late, after the alert
-          self.voice.update(sm, quiet=self.enabled)
+          self.voice.update(sm, quiet=self.enabled, alert_sounding=sounding)
         except Exception:
           cloudlog.exception("vvg: voice prompt error")  # an add-on bug must never stop soundd
 

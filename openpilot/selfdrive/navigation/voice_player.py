@@ -1,4 +1,4 @@
-"""Plays the spoken navigation, speed limit and pothole prompts through soundd's audio stream."""
+"""Plays the spoken navigation, speed limit, pothole and traffic prompts through soundd's audio stream."""
 import os
 import threading
 import time
@@ -16,6 +16,8 @@ GAP_SECONDS = 0.12
 MIN_VOLUME = 0.5   # prompts stay audible even when the cabin is quiet
 PARAMS_PERIOD = 50  # updates between param reads
 MARKS_PERIOD = 10   # updates between pothole mark reads, so "Pothole marked." follows a tap quickly
+E2E_ALERT = 'e2eChime/'  # sunnypilot's green light / lead departure chime, as selfdriveState.alertType
+E2E_MAX_DELAY = 4.0  # s: say it within this long after the chime, or not at all
 
 
 def load_clip(path: str, sample_rate: int) -> np.ndarray:
@@ -35,7 +37,9 @@ class VoicePlayer:
     self._buffer = np.zeros(0, dtype=np.float32)
     self._position = 0
     self._frame = 0
-    self.nav_enabled = self.limit_enabled = self.potholes_enabled = True
+    self.nav_enabled = self.limit_enabled = self.potholes_enabled = self.traffic_enabled = True
+    self._chime_active = False
+    self._pending: tuple[str, float] | None = None  # (clip, when) waiting for the chime to finish
     self.metric = False
     self.potholes = PotholeWarner()
     self._newest_mark: float | None = None  # time of the newest saved mark; None until first read
@@ -73,18 +77,40 @@ class VoicePlayer:
     self._newest_mark = newest
     return ['pothole_marked'] if added else []
 
-  def update(self, sm, quiet: bool) -> None:
+  def _traffic(self, sm, alert_sounding: bool) -> list[str]:
+    """After sunnypilot's green light or lead departure chime: "Light is green." or "Car ahead is moving."
+
+    Both share one chime, so the lead decides which: the green light alert only fires with no car ahead,
+    the lead departure alert only with one. The words wait until the chime has finished playing.
+    """
+    now = time.monotonic()
+    chime = sm['selfdriveState'].alertType.startswith(E2E_ALERT)
+    if chime and not self._chime_active:
+      lead = sm.valid['radarState'] and sm['radarState'].leadOne.present
+      self._pending = ('lead_departed' if lead else 'green_light', now)
+    self._chime_active = chime
+    if self._pending is None or alert_sounding:
+      return []
+    clip, when = self._pending
+    self._pending = None
+    return [clip] if now - when <= E2E_MAX_DELAY else []
+
+  def update(self, sm, quiet: bool, alert_sounding: bool = False) -> None:
     """Call at soundd's loop rate with a SubMaster that has navInstruction, carState, longitudinalPlanSP,
-    gpsLocation and gpsLocationExternal."""
+    gpsLocation, gpsLocationExternal, selfdriveState and radarState."""
     if self._frame % PARAMS_PERIOD == 0:
       self.nav_enabled = self.params.get_bool("NavVoiceEnabled")
       self.limit_enabled = self.params.get_bool("SpeedLimitVoiceEnabled")
       self.potholes_enabled = self.params.get_bool("PotholeMarksEnabled")
+      self.traffic_enabled = self.params.get_bool("TrafficVoiceEnabled")
       self.metric = self.params.get_bool("IsMetric")
     names = self._read_marks() if self.potholes_enabled and self._frame % MARKS_PERIOD == 0 else []
     self._frame += 1
+    traffic = self._traffic(sm, alert_sounding)  # always tracked, so a chime during Quiet Mode isn't spoken later
     if quiet:
       return
+    if self.traffic_enabled:
+      names += traffic
 
     if self.nav_enabled and sm.updated['navInstruction']:
       nav = sm['navInstruction']

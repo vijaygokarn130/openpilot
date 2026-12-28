@@ -1972,6 +1972,27 @@
               ]
             },
             {
+              "key": "TrafficVoiceEnabled",
+              "widget": "toggle",
+              "title": "Light & Car Ahead Voice",
+              "description": "After the green light or car ahead chime, say \"Light is green\" or \"Car ahead is moving\". Turn those alerts on under Visuals.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
               "key": "ShowDebugInfo",
               "widget": "toggle",
               "title": "UI Debug Mode"

@@ -96,6 +96,8 @@ class DeveloperLayoutMici(NavScroller):
                                            description="Show the pothole button while driving, and say \"Pothole ahead\" near a spot you marked.")
     self._lead_car_toggle = BigParamControl("car ahead icon", "LeadCarIconEnabled",
                                             description="Draw a car icon on the vehicle ahead in your lane, as the camera sees it.")
+    self._traffic_voice_toggle = BigParamControl("light & car ahead voice", "TrafficVoiceEnabled",
+                                                 description="Say \"Light is green\" or \"Car ahead is moving\" after those chimes (turn them on in Visuals).")
     self._debug_mode_toggle = BigParamControl("ui debug mode", "ShowDebugInfo",
                                               toggle_callback=lambda checked: (gui_app.set_show_touches(checked), gui_app.set_show_fps(checked)),
                                               description="Show touch locations and the UI frame rate.")
@@ -116,6 +118,7 @@ class DeveloperLayoutMici(NavScroller):
       self._speed_limit_voice_toggle,
       self._pothole_toggle,
       self._lead_car_toggle,
+      self._traffic_voice_toggle,
     ])
 
     # Toggle lists
@@ -134,6 +137,7 @@ class DeveloperLayoutMici(NavScroller):
       ("SpeedLimitVoiceEnabled", self._speed_limit_voice_toggle),
       ("PotholeMarksEnabled", self._pothole_toggle),
       ("LeadCarIconEnabled", self._lead_car_toggle),
+      ("TrafficVoiceEnabled", self._traffic_voice_toggle),
     )
     onroad_blocked_toggles = (self._adb_toggle, self._joystick_toggle)
     release_blocked_toggles = (self._joystick_toggle, self._long_maneuver_toggle, self._lat_maneuver_toggle, self._alpha_long_toggle, self._navigation_toggle)
