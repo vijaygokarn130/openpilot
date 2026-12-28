@@ -54,7 +54,7 @@ class NavStartPrompt(Widget):
 
   def _layout(self):
     self._card = rl.Rectangle(self._rect.x + (self._rect.width - CARD_W) / 2, self._rect.y + (self._rect.height - CARD_H) / 2, CARD_W, CARD_H)
-    options = [("Home", self._home)] + ([("Work", self._work)] if self._work else []) + [("Not now", None)]
+    options = [("Home", self._home)] + ([("Work", self._work)] if self._work else []) + [("Later", None)]
     width = (CARD_W - 32 - GAP * (len(options) - 1)) / len(options)
     y = self._card.y + CARD_H - BUTTON_H - 16
     self._buttons = [(rl.Rectangle(self._card.x + 16 + i * (width + GAP), y, width, BUTTON_H), label, place)

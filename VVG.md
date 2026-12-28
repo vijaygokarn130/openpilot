@@ -15,7 +15,7 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Voice prompts | "In 1000 feet, turn right. Use the right lane." about 25 s before a turn, then "Turn right." just before it |
 | Speed limit voice | "Speed limit 45." whenever sunnypilot's speed limit (car sign reading + map data) changes and holds for 2 s |
 | Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
-| Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Not now (hides after 20 s) |
+| Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Later (hides after 20 s) |
 
 ## Install
 
