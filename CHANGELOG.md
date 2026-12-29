@@ -10,6 +10,7 @@ vvg 2027.001.000 (2026-12-27)
   * Saved Home and Work (NavHome / NavWork params); a "Go home?" card with Home, Work and Later when a drive starts away from home
   * Optional MapboxToken param to plan routes with your own Mapbox token
 * Speed limit voice: says the new limit ("Speed limit 45.") when sunnypilot's speed limit changes and holds for 2 seconds
+* Tesla-style view: a small drawn view in the corner with your car, your lane and the car ahead at its distance
 * Pothole marks: tap the new pothole button on the road view right after you hit one; it says "Pothole marked." and saves the GPS spot; next time you drive that way it says "Pothole ahead." about 7 seconds before it
 * Light and car ahead voice: after sunnypilot's green light or lead departure chime, says "Light is green." or "Car ahead is moving." (turn those alerts on in sunnylink > Visuals)
 * Car ahead speed voice: "Car ahead is going 45." or "Car ahead is stopped." (a camera estimate)
@@ -17,7 +18,7 @@ vvg 2027.001.000 (2026-12-27)
 * Blind spot reminder: "Check your left blind spot." with the turn signal on above 25 mph
 * Road sign voice: while navigating, lane and road closures, road work, accidents, stop and yield signs and railroad crossings on your route (map data)
 * Loud voice: voice prompts are boosted and play at full volume (sunnypilot's own alert volume is unchanged)
-* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice, pothole marks, light and car ahead voice, road watch voice, blind spot reminder, road sign voice, car ahead speed voice, loud voice
+* New toggles in Settings > Developer and in sunnylink > Developer: avoid highways, avoid tolls, voice prompts, speed limit voice, pothole marks, tesla-style view, light and car ahead voice, road watch voice, blind spot reminder, road sign voice, car ahead speed voice, loud voice
 * Driving models and sunnylink are unchanged from sunnypilot: pick any model in Settings > Models or from the sunnylink dashboard
 * Voice clips are prerecorded on the device (Piper TTS, en-us libritts-high voice, CC BY 4.0); no internet needed to speak
 * Install, uninstall and the full change list: VVG.md

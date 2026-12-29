@@ -151,6 +151,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"NavPotholes", {PERSISTENT | DONT_LOG, JSON}},
     {"PotholeMarksEnabled", {PERSISTENT, BOOL, "1"}},
     {"TrafficVoiceEnabled", {PERSISTENT, BOOL, "1"}},
+    {"SceneViewEnabled", {PERSISTENT, BOOL, "1"}},
     {"RoadVoiceEnabled", {PERSISTENT, BOOL, "1"}},
     {"BlinkerVoiceEnabled", {PERSISTENT, BOOL, "1"}},
     {"SignVoiceEnabled", {PERSISTENT, BOOL, "1"}},
