@@ -1,6 +1,7 @@
 import unittest
 
-from openpilot.selfdrive.navigation.road_voice import RoadVoice
+from openpilot.selfdrive.navigation.road_voice import RoadVoice, lead_speed_clip
+from openpilot.selfdrive.navigation.voice import CLIPS
 
 DT = 0.05
 
@@ -27,19 +28,19 @@ class TestRoadVoice(unittest.TestCase):
   def test_close_once_until_the_gap_opens(self):
     self.assertEqual(self.close(0.4), [])                      # a brief dip is noise
     self.assertEqual(self.close(30), ['car_close'])            # then once, not every cooldown
-    self.assertEqual(self.close(1, distance=40), [])
+    self.assertEqual(self.close(1, distance=55), [])
     self.assertEqual(self.close(2), ['car_close'])
 
   def test_close_cooldown(self):
     self.assertEqual(self.close(1), ['car_close'])
-    self.close(1, distance=40)
+    self.close(1, distance=55)
     self.assertEqual(self.close(3), [])
 
   def test_closing_fast(self):
-    self.assertEqual(self.close(2, distance=30, relative=-10), ['car_close'])  # 1.5 s gap, 3 s to contact
+    self.assertEqual(self.close(2, distance=45, relative=-10), ['car_close'])  # 2.25 s gap, 4.5 s to contact
 
   def test_close_stays_quiet(self):
-    for case in ({'distance': 26}, {'distance': 26, 'relative': -1}, {'lead': False}, {'braking': True}, {'v_ego': 5.0, 'distance': 4}, {'busy': True}):
+    for case in ({'distance': 45}, {'distance': 45, 'relative': -1}, {'lead': False}, {'braking': True}, {'v_ego': 5.0, 'distance': 4}, {'busy': True}):
       self.assertEqual(self.close(3, **case), [], case)
     self.assertEqual(self.close(1), ['car_close'])  # nothing above used up the prompt
 
@@ -74,6 +75,54 @@ class TestRoadVoice(unittest.TestCase):
   def test_too_fast_stays_quiet(self):
     for case in ({'end_speed': 5}, {'lead': True}, {'braking': True}, {'a_ego': -2.0}, {'valid': False}, {'busy': True}, {'v_ego': 5.0, 'distance': 6}):
       self.assertEqual(self.approach(**({'distance': 40} | case)), [], case)
+
+  def follow(self, seconds, distance=15.0, lead=True, relative=0.0, v_ego=20.0, signaling=False, braking=False, busy=False):
+    said = []
+    for _ in range(round(seconds / DT)):
+      self.now += DT
+      said += self.road.cut_in(lead, distance, relative, v_ego, signaling, braking, busy, self.now)
+      distance += relative * DT
+    return said
+
+  def test_cut_in(self):
+    self.assertEqual(self.follow(5, distance=60), [])                # normal following
+    self.assertEqual(self.follow(5, distance=15), ['cut_in'])        # someone moves in, said once
+    self.assertEqual(self.close(5), [])                              # and "close" doesn't repeat it
+    self.follow(12, lead=False)
+    self.assertEqual(self.follow(5, distance=15), ['cut_in'])        # out of an empty lane
+
+  def test_cut_in_stays_quiet(self):
+    self.follow(12, lead=False)
+    self.assertEqual(self.follow(5, distance=50), [])                # moved in with plenty of room
+    self.assertEqual(self.follow(4, distance=50, relative=-8), [])   # we are closing in on it
+    self.follow(12, distance=15)
+    self.follow(2, lead=False)
+    self.assertEqual(self.follow(5, distance=15), [])                # detection flickered, same car
+    for case in ({'signaling': True}, {'braking': True}, {'busy': True}, {'v_ego': 5.0, 'distance': 4}):
+      self.follow(12, distance=60)
+      self.assertEqual(self.follow(5, **case), [], case)
+
+  def speed_of(self, seconds, speed, lead=True, distance=40.0, v_ego=20.0, metric=False, braking=False, busy=False):
+    said = []
+    for _ in range(round(seconds / DT)):
+      self.now += DT
+      said += self.road.lead_speed(lead, distance, speed, v_ego, metric, braking, busy, self.now)
+    return said
+
+  def test_lead_speed(self):
+    self.assertEqual(self.speed_of(1, 20.1), [])                     # not trusted yet
+    self.assertEqual(self.speed_of(20, 20.1), ['lead_speed_45'])
+    self.assertEqual(self.speed_of(20, 18.0), [])                    # small changes aren't worth saying
+    self.speed_of(1, 0, lead=False)
+    self.assertEqual(self.speed_of(20, 20.1), [])                    # a flicker isn't a new car
+    self.assertEqual(self.speed_of(20, 0), ['lead_speed_35', 'car_stopped'])
+    self.speed_of(5, 0, lead=False)
+    self.assertEqual(self.speed_of(20, 20.1, metric=True), ['lead_speed_70'])
+
+  def test_lead_speed_stays_quiet(self):
+    for case in ({'distance': 120}, {'braking': True}, {'busy': True}, {'v_ego': 5.0, 'distance': 10}, {'lead': False}):
+      self.assertEqual(self.speed_of(5, 20, **case), [], case)
+    self.assertLessEqual({lead_speed_clip(mph / 2.23694, False) for mph in range(1, 88)}, set(CLIPS))
 
   def test_blinker(self):
     blink = self.road.blinker

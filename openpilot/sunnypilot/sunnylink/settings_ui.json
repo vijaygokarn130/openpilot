@@ -2056,6 +2056,27 @@
               ]
             },
             {
+              "key": "LeadSpeedVoiceEnabled",
+              "widget": "toggle",
+              "title": "Car Ahead Speed Voice",
+              "description": "Say how fast the car ahead is going when you start following it and when that changes by 10 mph. The speed is a camera estimate.",
+              "visibility": [
+                {
+                  "type": "capability",
+                  "field": "device_type",
+                  "equals": "mici"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "capability",
+                    "field": "is_sp_release",
+                    "equals": true
+                  }
+                }
+              ]
+            },
+            {
               "key": "LoudVoiceEnabled",
               "widget": "toggle",
               "title": "Loud Voice",

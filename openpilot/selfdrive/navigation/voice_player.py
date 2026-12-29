@@ -42,7 +42,7 @@ class VoicePlayer:
     self._position = 0
     self._frame = 0
     self.nav_enabled = self.limit_enabled = self.potholes_enabled = self.traffic_enabled = True
-    self.road_enabled = self.blinker_enabled = self.signs_enabled = self.loud = True
+    self.road_enabled = self.blinker_enabled = self.signs_enabled = self.lead_speed_enabled = self.loud = True
     self._chime_active = False
     self._pending: tuple[str, float] | None = None  # (clip, when) waiting for the chime to finish
     self.metric = False
@@ -105,22 +105,27 @@ class VoicePlayer:
     return [clip] if now - when <= E2E_MAX_DELAY else []
 
   def _road(self, sm, busy: bool, alert_sounding: bool) -> list[str]:
-    """At most one road-watch prompt; none while anything else is playing, except "Too fast", which cuts in on other prompts."""
+    """At most one road-watch prompt; none while anything else is playing, except the urgent ones, which interrupt other prompts."""
     now = time.monotonic()
     car = sm['carState']
     lead_ok = sm.valid['radarState'] and sm.alive['radarState']
     lead = sm['radarState'].leadOne
     names = []
+    has_lead = lead_ok and lead.present
     if self.road_enabled:
-      names += self.road.car_close(lead_ok and lead.present, lead.dRel, lead.vRel, car.vEgo, car.brakePressed, busy, now)
+      signaling = car.leftBlinker or car.rightBlinker
+      urgent = self.road.cut_in(has_lead, lead.dRel, lead.vRel, car.vEgo, signaling, car.brakePressed, alert_sounding, now)
+      names += self.road.car_close(has_lead, lead.dRel, lead.vRel, car.vEgo, car.brakePressed, busy, now)
       plan = sm['modelV2'].velocity.x
       model_ok = lead_ok and sm.valid['modelV2'] and sm.alive['modelV2'] and len(plan) > 0 and len(sm['modelV2'].position.x) > 0
       names += self.road.stop_ahead(model_ok, plan[-1] if model_ok else 0.0, lead.present, car.vEgo, car.brakePressed, busy or bool(names), now)
-      urgent = self.road.too_fast(model_ok, plan[-1] if model_ok else 0.0, sm['modelV2'].position.x[-1] if model_ok else 0.0,
+      urgent += self.road.too_fast(model_ok, plan[-1] if model_ok else 0.0, sm['modelV2'].position.x[-1] if model_ok else 0.0,
                                   lead.present, car.vEgo, car.aEgo, car.brakePressed, alert_sounding, now)
       if urgent:
         self.clear()
-        return urgent
+        return urgent[:1]
+    if self.lead_speed_enabled:
+      names += self.road.lead_speed(has_lead, lead.dRel, lead.vLead, car.vEgo, self.metric, car.brakePressed, busy or bool(names), now)
     if self.blinker_enabled:
       names += self.road.blinker(car.leftBlinker, car.rightBlinker, car.leftBlindspot, car.rightBlindspot, car.vEgo, busy or bool(names))
     return names
@@ -136,6 +141,7 @@ class VoicePlayer:
       self.road_enabled = self.params.get_bool("RoadVoiceEnabled")
       self.blinker_enabled = self.params.get_bool("BlinkerVoiceEnabled")
       self.signs_enabled = self.params.get_bool("SignVoiceEnabled")
+      self.lead_speed_enabled = self.params.get_bool("LeadSpeedVoiceEnabled")
       self.loud = self.params.get_bool("LoudVoiceEnabled")
       self.metric = self.params.get_bool("IsMetric")
     names = self._read_marks() if self.potholes_enabled and self._frame % MARKS_PERIOD == 0 else []

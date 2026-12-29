@@ -105,6 +105,9 @@ class DeveloperLayoutMici(NavScroller):
     self._sign_voice_toggle = BigParamControl("road sign voice", "SignVoiceEnabled",
                                               description="While navigating, say closures, road work, crashes, stop and yield signs " +
                                                           "and railroad crossings on your route (map data).")
+    self._lead_speed_voice_toggle = BigParamControl("car ahead speed voice", "LeadSpeedVoiceEnabled",
+                                                    description="Say how fast the car ahead is going when you start following it and when " +
+                                                                "that changes by 10 mph. The speed is a camera estimate.")
     self._loud_voice_toggle = BigParamControl("loud voice", "LoudVoiceEnabled",
                                               description="Play voice prompts at full volume. Off: they follow the cabin noise.")
     self._debug_mode_toggle = BigParamControl("ui debug mode", "ShowDebugInfo",
@@ -131,6 +134,7 @@ class DeveloperLayoutMici(NavScroller):
       self._road_voice_toggle,
       self._blinker_voice_toggle,
       self._sign_voice_toggle,
+      self._lead_speed_voice_toggle,
       self._loud_voice_toggle,
     ])
 
@@ -154,6 +158,7 @@ class DeveloperLayoutMici(NavScroller):
       ("RoadVoiceEnabled", self._road_voice_toggle),
       ("BlinkerVoiceEnabled", self._blinker_voice_toggle),
       ("SignVoiceEnabled", self._sign_voice_toggle),
+      ("LeadSpeedVoiceEnabled", self._lead_speed_voice_toggle),
       ("LoudVoiceEnabled", self._loud_voice_toggle),
     )
     onroad_blocked_toggles = (self._adb_toggle, self._joystick_toggle)

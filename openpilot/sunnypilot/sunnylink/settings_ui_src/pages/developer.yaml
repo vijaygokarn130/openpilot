@@ -126,6 +126,13 @@ sections:
     visibility:
     - {type: capability, field: device_type, equals: mici}
     - $ref: '#/macros/release_branches_hide'
+  - key: LeadSpeedVoiceEnabled
+    widget: toggle
+    title: 'Car Ahead Speed Voice'
+    description: Say how fast the car ahead is going when you start following it and when that changes by 10 mph. The speed is a camera estimate.
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
   - key: LoudVoiceEnabled
     widget: toggle
     title: 'Loud Voice'
