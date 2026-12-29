@@ -1,4 +1,4 @@
-"""Spoken road-watch prompts: car ahead close, stop ahead, and blind spot on the turn signal.
+"""Spoken road-watch prompts: car ahead close, stop ahead, too fast to stop, and blind spot on the turn signal.
 
 Pure decision logic, like voice.py. It only reads what sunnypilot already publishes and returns clips to say.
 A missed prompt never means the road is clear, so nothing here ever says "clear".
@@ -18,6 +18,11 @@ STOP_END_SPEED = 1.0       # m/s; the model expects to be this slow at the end o
 STOP_RESET_SPEED = 4.0     # m/s; it must expect to keep going again before the next prompt
 STOP_HOLD = 0.6            # s
 STOP_RESET_HOLD = 2.0      # s
+
+BRAKE_DECEL = 2.5          # m/s^2; needing more than this to stop in time is firmer than normal braking
+BRAKE_REACTION = 1.0       # s for the driver to react
+BRAKE_SLOWING = -1.5       # m/s^2; the car is already slowing this hard (cruise control or engine braking)
+BRAKE_HOLD = 0.3           # s
 
 BLINKER_MIN_SPEED = 11.0   # m/s (25 mph); skips turns at intersections and parking lots
 
@@ -46,6 +51,8 @@ class RoadVoice:
   _stop: Hold = field(default_factory=lambda: Hold(STOP_HOLD))
   _go: Hold = field(default_factory=lambda: Hold(STOP_RESET_HOLD))
   _stop_armed: bool = True
+  _brake: Hold = field(default_factory=lambda: Hold(BRAKE_HOLD))
+  _brake_armed: bool = True
   _blinker: str | None = None
   _blinker_said: set = field(default_factory=set)
 
@@ -65,11 +72,23 @@ class RoadVoice:
   def stop_ahead(self, valid: bool, end_speed: float, lead: bool, v_ego: float, braking: bool, busy: bool, now: float) -> list[str]:
     """The driving model plans a stop with no car ahead: a red light, a stop sign or similar. It doesn't say which."""
     if self._go.update(valid and end_speed > STOP_RESET_SPEED, now):
-      self._stop_armed = True
+      self._stop_armed = self._brake_armed = True
     held = self._stop.update(valid and end_speed < STOP_END_SPEED and not lead and not braking and v_ego > STOP_MIN_SPEED, now)
     if held and self._stop_armed and not busy:
       self._stop_armed = False
       return ['stop_ahead']
+    return []
+
+  def too_fast(self, valid: bool, end_speed: float, distance: float, lead: bool, v_ego: float, a_ego: float, braking: bool,
+               busy: bool, now: float) -> list[str]:
+    """Stopping where the model expects to stop, `distance` m ahead, now takes firm braking. Call after stop_ahead, which re-arms it.
+    This can't know a light's color or how long it stays yellow, so it never says whether you can make it through."""
+    needed = v_ego ** 2 / (2 * max(distance - v_ego * BRAKE_REACTION, 1.0))
+    stopping = valid and end_speed < STOP_END_SPEED and not lead and v_ego > STOP_MIN_SPEED
+    held = self._brake.update(stopping and not braking and a_ego > BRAKE_SLOWING and needed > BRAKE_DECEL, now)
+    if held and self._brake_armed and not busy:
+      self._brake_armed = self._stop_armed = False  # it already says there is a stop
+      return ['too_fast']
     return []
 
   def blinker(self, left: bool, right: bool, left_blindspot: bool, right_blindspot: bool, v_ego: float, busy: bool) -> list[str]:

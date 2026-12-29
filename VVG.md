@@ -18,7 +18,7 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Later (hides after 20 s) |
 | Pothole marks | A pothole button at the top right of the road view. Tap it right after you hit one: it turns green, says "Pothole marked." and saves the GPS spot and your direction. Next time you drive that way, about 7 s before the spot (40-250 m), it says "Pothole ahead." Works without navigation |
 | Light and car ahead voice | After sunnypilot's Green Traffic Light or Lead Departure chime, says "Light is green." or "Car ahead is moving." once the chime finishes. Turn those two alerts on in sunnylink under Visuals (they are off by default) |
-| Road watch voice | "Car ahead is close." when you are under 1 second behind it, or closing on it fast. "Stop ahead." when the driving model expects to stop with no car ahead (a red light, stop sign or similar). Quiet while you brake |
+| Road watch voice | "Car ahead is close." when you are under 1 second behind it, or closing on it fast. "Stop ahead." when the driving model expects to stop with no car ahead (a red light, stop sign or similar). "Too fast. Slow down to stop." when stopping there from your current speed would take firm braking (over 2.5 m/s² after a 1 s reaction). Quiet while you brake |
 | Blind spot reminder | With the turn signal on above 25 mph: "Check your left blind spot." It says "Car in your left blind spot." instead if sunnypilot can read the car's sensor, which it can't on the Civic yet |
 | Road sign voice | While navigating: lane and road closures, road work, accidents and road hazards about 20 s ahead, and stop signs, yield signs and railroad crossings about 8 s ahead. From the Mapbox route data, not the camera |
 | Loud voice | Voice prompts are boosted and play at full volume. Turn it off to follow the cabin noise. sunnypilot's own alert volume is unchanged |
@@ -119,7 +119,8 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
   path, and sunnypilot doesn't read the Civic's blind spot sensors, so cars in other lanes get no icons.
 - The road watch and blind spot prompts are aids, not safety systems. They can miss things or speak when nothing is there. Silence never means
   the way is clear.
-- The driving model doesn't report a traffic light's color, so there is no "red light" or "yellow light" prompt, only "Stop ahead."
+- The driving model doesn't report a traffic light's color, so there is no "red light" or "yellow light" prompt, only "Stop ahead." and "Too fast. Slow down to stop."
+  They never say whether you can make a light.
 - The road sign voice only works with a destination set, and only knows what is in the map data when the route is planned (at the start and on
   reroutes). It can't read a sign, cone or arrow board on the road. A stop sign it mentions may belong to the cross street.
 

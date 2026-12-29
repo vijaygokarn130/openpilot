@@ -55,6 +55,26 @@ class TestRoadVoice(unittest.TestCase):
     for case in ({'end_speed': 3}, {'lead': True}, {'braking': True}, {'v_ego': 3.0}, {'valid': False}, {'busy': True}):
       self.assertEqual(self.stop(3, **case), [], case)
 
+  def approach(self, distance, v_ego=15.0, end_speed=0.0, a_ego=0.0, lead=False, braking=False, busy=False, valid=True, seconds=1.0):
+    said = []
+    for _ in range(round(seconds / DT)):
+      self.now += DT
+      self.road.stop_ahead(valid, end_speed, lead, v_ego, braking, True, self.now)
+      said += self.road.too_fast(valid, end_speed, distance, lead, v_ego, a_ego, braking, busy, self.now)
+    return said
+
+  def test_too_fast_depends_on_speed_and_distance(self):
+    self.assertEqual(self.approach(70), [])             # 34 mph, 70 m: 2.0 m/s^2, normal braking
+    self.assertEqual(self.approach(50), ['too_fast'])   # 34 mph, 50 m: 3.2 m/s^2
+    self.assertEqual(self.approach(30), [])             # once per stop
+    self.approach(200, end_speed=15, seconds=3)
+    self.assertEqual(self.approach(50, v_ego=10), [])   # 22 mph, 50 m: 1.25 m/s^2
+    self.assertEqual(self.approach(100, v_ego=22), ['too_fast'])  # 49 mph, 100 m: 3.1 m/s^2
+
+  def test_too_fast_stays_quiet(self):
+    for case in ({'end_speed': 5}, {'lead': True}, {'braking': True}, {'a_ego': -2.0}, {'valid': False}, {'busy': True}, {'v_ego': 5.0, 'distance': 6}):
+      self.assertEqual(self.approach(**({'distance': 40} | case)), [], case)
+
   def test_blinker(self):
     blink = self.road.blinker
     self.assertEqual(blink(True, False, False, False, 20.0, True), [])                      # busy: waits

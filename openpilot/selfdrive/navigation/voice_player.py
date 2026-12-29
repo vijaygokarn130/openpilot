@@ -104,8 +104,8 @@ class VoicePlayer:
     self._pending = None
     return [clip] if now - when <= E2E_MAX_DELAY else []
 
-  def _road(self, sm, busy: bool) -> list[str]:
-    """At most one road-watch prompt; none while anything else is playing."""
+  def _road(self, sm, busy: bool, alert_sounding: bool) -> list[str]:
+    """At most one road-watch prompt; none while anything else is playing, except "Too fast", which cuts in on other prompts."""
     now = time.monotonic()
     car = sm['carState']
     lead_ok = sm.valid['radarState'] and sm.alive['radarState']
@@ -114,8 +114,13 @@ class VoicePlayer:
     if self.road_enabled:
       names += self.road.car_close(lead_ok and lead.present, lead.dRel, lead.vRel, car.vEgo, car.brakePressed, busy, now)
       plan = sm['modelV2'].velocity.x
-      model_ok = lead_ok and sm.valid['modelV2'] and sm.alive['modelV2'] and len(plan) > 0
+      model_ok = lead_ok and sm.valid['modelV2'] and sm.alive['modelV2'] and len(plan) > 0 and len(sm['modelV2'].position.x) > 0
       names += self.road.stop_ahead(model_ok, plan[-1] if model_ok else 0.0, lead.present, car.vEgo, car.brakePressed, busy or bool(names), now)
+      urgent = self.road.too_fast(model_ok, plan[-1] if model_ok else 0.0, sm['modelV2'].position.x[-1] if model_ok else 0.0,
+                                  lead.present, car.vEgo, car.aEgo, car.brakePressed, alert_sounding, now)
+      if urgent:
+        self.clear()
+        return urgent
     if self.blinker_enabled:
       names += self.road.blinker(car.leftBlinker, car.rightBlinker, car.leftBlindspot, car.rightBlindspot, car.vEgo, busy or bool(names))
     return names
@@ -157,4 +162,4 @@ class VoicePlayer:
       if self.potholes.update(gps.latitude, gps.longitude, gps.bearingDeg, gps.speed, time.monotonic()):
         names.append('pothole_ahead')
     self.say(names)
-    self.say(self._road(sm, busy=alert_sounding or self.busy()))  # last, so it can't hold up the prompts above
+    self.say(self._road(sm, busy=alert_sounding or self.busy(), alert_sounding=alert_sounding))  # last, so it can't hold up the prompts above

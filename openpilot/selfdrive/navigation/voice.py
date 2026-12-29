@@ -44,7 +44,7 @@ CLIPS = {
   'lane_closed': 'Lane closed ahead.', 'lanes_closed': 'Lanes closed ahead.',
   'left_lane_closed': 'Left lane closed ahead.', 'right_lane_closed': 'Right lane closed ahead.',
   'stop_sign': 'Stop sign ahead.', 'yield_sign': 'Yield sign ahead.', 'railroad_crossing': 'Railroad crossing ahead.',
-  'car_close': 'Car ahead is close.', 'stop_ahead': 'Stop ahead.',
+  'car_close': 'Car ahead is close.', 'stop_ahead': 'Stop ahead.', 'too_fast': 'Too fast. Slow down to stop.',
   'blindspot_left': 'Car in your left blind spot.', 'blindspot_right': 'Car in your right blind spot.',
   'check_left': 'Check your left blind spot.', 'check_right': 'Check your right blind spot.',
   **{f'speed_limit_{v}_mph': f'Speed limit {v}.' for v in range(5, 90, 5)},

@@ -12,7 +12,7 @@ vvg 2027.001.000 (2026-12-27)
 * Speed limit voice: says the new limit ("Speed limit 45.") when sunnypilot's speed limit changes and holds for 2 seconds
 * Pothole marks: tap the new pothole button on the road view right after you hit one; it says "Pothole marked." and saves the GPS spot; next time you drive that way it says "Pothole ahead." about 7 seconds before it
 * Light and car ahead voice: after sunnypilot's green light or lead departure chime, says "Light is green." or "Car ahead is moving." (turn those alerts on in sunnylink > Visuals)
-* Road watch voice: "Car ahead is close." and "Stop ahead." (the driving model expects a stop; it doesn't know the light's color)
+* Road watch voice: "Car ahead is close." and "Stop ahead." (the driving model expects a stop; it doesn't know the light's color); "Too fast. Slow down to stop." when that stop would take firm braking from your current speed
 * Blind spot reminder: "Check your left blind spot." with the turn signal on above 25 mph
 * Road sign voice: while navigating, lane and road closures, road work, accidents, stop and yield signs and railroad crossings on your route (map data)
 * Loud voice: voice prompts are boosted and play at full volume (sunnypilot's own alert volume is unchanged)
