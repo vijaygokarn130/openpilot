@@ -2,12 +2,10 @@ import numpy as np
 import raylib_nb as rl
 from openpilot.cereal import log
 from openpilot.common.filter_simple import FirstOrderFilter
-from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.controls.radard import RADAR_TO_CAMERA
 from openpilot.selfdrive.locationd.calibrationd import HEIGHT_INIT
 from openpilot.selfdrive.ui.ui_state import ui_state, UIStatus
 from openpilot.selfdrive.ui.mici.onroad import blend_colors
-from openpilot.selfdrive.ui.mici.onroad.lead_car import MIN_DISTANCE as LEAD_CAR_MIN_DISTANCE, draw_lead_car, lead_car_corners
 from openpilot.selfdrive.ui.mici.onroad.status import StatusFade
 from openpilot.selfdrive.ui.onroad.model_renderer import ModelRenderer as BaseModelRenderer, CLIP_MARGIN, MAX_DRAW_DISTANCE, STOCK_PATH_GRADIENT
 from openpilot.system.ui.lib.application import gui_app
@@ -101,8 +99,6 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
     ModelRendererSP.__init__(self)
     self._lead_bars = [LeadVehicle(), LeadVehicle()]
     self._stop_point = StopPoint()
-    self._lead_car = LeadVehicle()  # car icon with stock ACC, where there is no lead bar
-    self._lead_car_enabled = True
     self.has_lead = False
     self._torque_filter = FirstOrderFilter(0, 0.1, 1 / gui_app.target_fps)
     self._status = StatusFade(0.1)
@@ -118,7 +114,6 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
 
     if self._counter % 180 == 0:  # This runs at 60fps, so we query every 3 seconds
       self._camera_offset = ui_state.params.get("CameraOffset", return_default=True) if ui_state.active_bundle else 0.0
-      self._lead_car_enabled = ui_state.params.get_bool("LeadCarIconEnabled")
     self._counter += 1
 
     self._torque_filter.update(-ui_state.sm['carOutput'].actuatorsOutput.torque)
@@ -167,30 +162,6 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
     else:
       self._lead_bars = [LeadVehicle(), LeadVehicle()]
       self._stop_point = StopPoint()
-    if self._lead_car_enabled:  # vvg car ahead icon, with or without sunnypilot controlling gas and brakes
-      try:
-        self._update_lead_car(sm)
-        draw_lead_car(self._lead_car.bar + self._draw_offset(), self._lead_car.fade_filter.x)
-      except Exception:
-        cloudlog.exception("vvg: car ahead icon error")  # an add-on bug must never stop the UI
-        self._lead_car_enabled = False
-
-  def _update_lead_car(self, sm):
-    leads = list(sm['modelV2'].leadsV3)
-    present = len(leads) > 0 and leads[0].prob > 0.5 and len(leads[0].x) > 0 and len(leads[0].y) > 0
-    d_rel, y_rel = (leads[0].x[0], -leads[0].y[0]) if present else (0.0, 0.0)
-    lane = self._path.raw_points
-    visible = present and LEAD_CAR_MIN_DISTANCE < d_rel < MAX_DRAW_DISTANCE and len(lane) > 0
-    car = self._lead_car
-    # snap to a new vehicle instead of sliding over
-    if not visible or abs(y_rel - car.y_filter.x) > 3.0:
-      car.d_filter.initialized = car.y_filter.initialized = False
-    car.fade_filter.update(0.9 if visible else 0.0)
-    if visible:
-      d_rel, y_rel = car.d_filter.update(d_rel), car.y_filter.update(y_rel)
-      z_ground = np.interp(d_rel, lane[:, 0], lane[:, 2]) + self._path_offset_z
-      pts = self._car_space_transform @ lead_car_corners(d_rel, -y_rel + self._camera_offset, z_ground).T
-      car.bar = (pts[:2] / pts[2]).T.astype(np.float32)
 
   def _update_lead_bars(self, sm):
     plan = sm['longitudinalPlan']

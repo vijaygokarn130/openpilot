@@ -23,7 +23,6 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Car ahead speed voice | "Car ahead is going 45." when you start following a car within 100 m (330 ft), and again when its speed changes by 10 mph. "Car ahead is stopped." The speed is a camera estimate |
 | Road sign voice | While navigating: lane and road closures, road work, accidents and road hazards about 20 s ahead, and stop signs, yield signs and railroad crossings about 8 s ahead. From the Mapbox route data, not the camera |
 | Loud voice | Voice prompts are boosted and play at full volume. Turn it off to follow the cabin noise. sunnypilot's own alert volume is unchanged |
-| Car ahead icon | A car icon sits on the vehicle ahead in your lane, placed from the camera model's lead detection (with stock ACC, and on top of sunnypilot's lead bar when sunnypilot controls gas and brakes) |
 
 ## Install
 
@@ -101,11 +100,10 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
 | `selfdrive/navigation/road_alerts.py` | **New.** Finds signs and incidents on the route; used by `navd.py` |
 | `cereal/log.capnp` | One new `NavInstruction` field, `roadAlert`, to pass them to the voice |
 | `selfdrive/ui/mici/onroad/pothole_button.py` | **New.** The pothole button; shown from `augmented_road_view.py` |
-| `selfdrive/ui/mici/onroad/lead_car.py` | **New.** The car ahead icon; drawn from `model_renderer.py` when there is no lead bar |
 | `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
 | `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token, away-from-home check |
 | `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
-| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `PotholeMarksEnabled`, `LeadCarIconEnabled`, `TrafficVoiceEnabled`, `RoadVoiceEnabled`, `BlinkerVoiceEnabled`, `SignVoiceEnabled`, `LeadSpeedVoiceEnabled`, `LoudVoiceEnabled` |
+| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `RoadVoiceEnabled`, `BlinkerVoiceEnabled`, `SignVoiceEnabled`, `LeadSpeedVoiceEnabled`, `LoudVoiceEnabled` |
 | `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
 | `selfdrive/navigation/tests/test_voice.py`, `test_road_voice.py`, `test_road_alerts.py`, `test_potholes.py`, `test_navigation.py` | Tests for the above |
 
@@ -116,8 +114,6 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
 - Spoken prompts use fixed phrases; street names are shown on screen, not spoken.
 - Navigation (alpha) is a sunnypilot development feature, so this is a development branch, not a release.
 - Pothole marks are only the spots you mark yourself; nothing detects potholes automatically, and the marks are not shared.
-- The car ahead icon shows only the vehicle in your lane. The 2022+ Civic has no front radar, the driving model tracks only the car in your
-  path, and sunnypilot doesn't read the Civic's blind spot sensors, so cars in other lanes get no icons.
 - The road watch and blind spot prompts are aids, not safety systems. They can miss things or speak when nothing is there. Silence never means
   the way is clear.
 - The driving model doesn't report a traffic light's color, so there is no "red light" or "yellow light" prompt, only "Stop ahead." and "Too fast. Slow down to stop."

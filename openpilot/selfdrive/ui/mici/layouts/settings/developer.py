@@ -94,8 +94,6 @@ class DeveloperLayoutMici(NavScroller):
                                                      description="Say the new speed limit when it changes.")
     self._pothole_toggle = BigParamControl("pothole marks", "PotholeMarksEnabled",
                                            description="Show the pothole button while driving, and say \"Pothole ahead\" near a spot you marked.")
-    self._lead_car_toggle = BigParamControl("car ahead icon", "LeadCarIconEnabled",
-                                            description="Draw a car icon on the vehicle ahead in your lane, as the camera sees it.")
     self._traffic_voice_toggle = BigParamControl("light & car ahead voice", "TrafficVoiceEnabled",
                                                  description="Say \"Light is green\" or \"Car ahead is moving\" after those chimes (turn them on in Visuals).")
     self._road_voice_toggle = BigParamControl("road watch voice", "RoadVoiceEnabled",
@@ -129,7 +127,6 @@ class DeveloperLayoutMici(NavScroller):
       self._nav_voice_toggle,
       self._speed_limit_voice_toggle,
       self._pothole_toggle,
-      self._lead_car_toggle,
       self._traffic_voice_toggle,
       self._road_voice_toggle,
       self._blinker_voice_toggle,
@@ -153,7 +150,6 @@ class DeveloperLayoutMici(NavScroller):
       ("NavVoiceEnabled", self._nav_voice_toggle),
       ("SpeedLimitVoiceEnabled", self._speed_limit_voice_toggle),
       ("PotholeMarksEnabled", self._pothole_toggle),
-      ("LeadCarIconEnabled", self._lead_car_toggle),
       ("TrafficVoiceEnabled", self._traffic_voice_toggle),
       ("RoadVoiceEnabled", self._road_voice_toggle),
       ("BlinkerVoiceEnabled", self._blinker_voice_toggle),

@@ -1951,27 +1951,6 @@
               ]
             },
             {
-              "key": "LeadCarIconEnabled",
-              "widget": "toggle",
-              "title": "Car Ahead Icon",
-              "description": "Draw a car icon on the vehicle ahead in your lane, as the camera sees it.",
-              "visibility": [
-                {
-                  "type": "capability",
-                  "field": "device_type",
-                  "equals": "mici"
-                },
-                {
-                  "type": "not",
-                  "condition": {
-                    "type": "capability",
-                    "field": "is_sp_release",
-                    "equals": true
-                  }
-                }
-              ]
-            },
-            {
               "key": "TrafficVoiceEnabled",
               "widget": "toggle",
               "title": "Light & Car Ahead Voice",
