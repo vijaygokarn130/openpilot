@@ -3,6 +3,7 @@ import raylib_nb as rl
 
 from openpilot.selfdrive.navigation.helpers import latest_gps_source
 from openpilot.selfdrive.navigation.potholes import add_mark, valid_marks
+from openpilot.selfdrive.ui.mici.onroad.nav_icons import fill_ellipse
 from openpilot.selfdrive.ui.ui_state import ui_state
 from openpilot.system.ui.lib.application import FontWeight, TextAlignment
 from openpilot.system.ui.widgets import Widget
@@ -25,7 +26,7 @@ def draw_pothole(cx: float, cy: float, size: float, rim: rl.Color) -> None:
   blobs = ((-0.18, 0.25, 0.62, 0.32), (0.2, 0.18, 0.45, 0.28))  # two overlapping ellipses make an uneven hole
   for grow, color in ((2, rim), (0, HOLE)):
     for dx, dy, rx, ry in blobs:
-      rl.draw_ellipse(int(cx + dx * size), int(cy + dy * size), size * rx + grow, size * ry + grow, color)
+      fill_ellipse(cx + dx * size, cy + dy * size, size * rx + grow, size * ry + grow, color)
 
 
 class PotholeButton(Widget):

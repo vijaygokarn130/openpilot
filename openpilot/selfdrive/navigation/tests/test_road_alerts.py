@@ -43,6 +43,12 @@ class TestRoadAlerts(unittest.TestCase):
     alerts.set_route(*leg())
     self.assertEqual(drive(alerts, start=1310), [(1310, 'right_lane_closed'), (1650, 'railroad_crossing')])  # starts inside the closure
 
+  def test_stop_signs_a_block_apart(self):
+    paths = [np.array([(-96.5, 33 + m * METER) for m in range(0, 1001, 100)])]
+    alerts = RoadAlerts()
+    alerts.set_route({'steps': [{'intersections': [{'geometry_index': i, 'stop_sign': True} for i in (3, 4, 5)]}]}, paths)
+    self.assertEqual([clip for _, clip in drive(alerts, end=1000)], ['stop_sign'] * 3)  # 100 m apart: each one is said
+
   def test_malformed_data_is_ignored(self):
     _, paths = leg()
     alerts = RoadAlerts()

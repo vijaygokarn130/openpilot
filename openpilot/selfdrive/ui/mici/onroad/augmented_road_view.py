@@ -185,6 +185,7 @@ class AugmentedRoadView(CameraView):
     self._navigation = NavigationPanel()
     self._nav_prompt = NavStartPrompt()
     self._pothole_button = PotholeButton()
+    self._overlays_ok = True  # vvg overlays turn off for the drive after an error, so one bug can't spam the log
     self._model_renderer = ModelRenderer()
     self._hud_renderer = HudRenderer()
     self._long_indicator = LongIndicator()
@@ -302,12 +303,14 @@ class AugmentedRoadView(CameraView):
     if show_navigation:
       self._navigation.render(rl.Rectangle(self._content_rect.x + self._content_rect.width, self.rect.y, PANEL_WIDTH, self.rect.height))
 
-    try:  # vvg overlays: an add-on bug must never stop the UI
-      self._nav_prompt.render(self._content_rect)
-      self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
-      self._pothole_button.render(self._content_rect)
-    except Exception:
-      cloudlog.exception("vvg: overlay error")
+    if self._overlays_ok:
+      try:  # vvg overlays: an add-on bug must never stop the UI
+        self._nav_prompt.render(self._content_rect)
+        self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
+        self._pothole_button.render(self._content_rect)
+      except Exception:
+        cloudlog.exception("vvg: overlay error")
+        self._overlays_ok = False
     self._bookmark_icon.render(self.rect)
 
   def _render_offroad_text(self, rect: rl.Rectangle):

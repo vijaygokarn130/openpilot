@@ -23,7 +23,7 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Car ahead speed voice | "Car ahead is going 45." when you start following a car within 100 m (330 ft), and again when its speed changes by 10 mph. "Car ahead is stopped." The speed is a camera estimate |
 | Road sign voice | While navigating: lane and road closures, road work, accidents and road hazards about 20 s ahead, and stop signs, yield signs and railroad crossings about 8 s ahead. From the Mapbox route data, not the camera |
 | Loud voice | Voice prompts are boosted and play at full volume. Turn it off to follow the cabin noise. sunnypilot's own alert volume is unchanged |
-| Car ahead icon | With stock ACC (sunnypilot not controlling gas and brakes), a car icon sits on the vehicle ahead in your lane, placed from the camera model's lead detection |
+| Car ahead icon | A car icon sits on the vehicle ahead in your lane, placed from the camera model's lead detection (with stock ACC, and on top of sunnypilot's lead bar when sunnypilot controls gas and brakes) |
 
 ## Install
 

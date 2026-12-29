@@ -1,10 +1,12 @@
 """A car icon on the road view for the vehicle ahead in your lane, as the comma's camera model sees it.
 
-Shown when sunnypilot isn't controlling gas and brakes (stock ACC), where the lead bar isn't drawn.
+Shown with stock ACC and with sunnypilot controlling gas and brakes (then on top of sunnypilot's lead bar).
 The 2022+ Civic has no front radar and the model only tracks the car in your path, so other lanes get no icons.
 """
 import numpy as np
 import raylib_nb as rl
+
+from openpilot.selfdrive.ui.mici.onroad.nav_icons import fill_ellipse
 
 CAR_WIDTH = 1.8   # m
 CAR_HEIGHT = 1.4  # m
@@ -34,7 +36,7 @@ def draw_lead_car(box: np.ndarray, alpha: float) -> None:
   w, h = right - left, bottom - top
   if w < 2 or h < 2:
     return
-  rl.draw_ellipse(int(left + w / 2), int(bottom), w * 0.58, max(h * 0.07, 1.0), _fade(SHADOW, 0.45 * alpha))
+  fill_ellipse(left + w / 2, bottom, w * 0.58, max(h * 0.07, 1.0), _fade(SHADOW, 0.45 * alpha))
   if w < 14:  # far away: a simple block reads better than detail
     rl.draw_rectangle_rounded(rl.Rectangle(left, top + h * 0.25, w, h * 0.75), 0.4, 6, _fade(SILVER, alpha))
     return

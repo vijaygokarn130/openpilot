@@ -6,6 +6,7 @@ from openpilot.cereal.visionipc import VisionStreamType
 from openpilot.common.constants import CV
 from openpilot.selfdrive.navigation.helpers import latest_gps_source
 from openpilot.selfdrive.navigation.renderer import EGO, ROUTE_INTENSITY, SIZE
+from openpilot.common.swaglog import cloudlog
 from openpilot.selfdrive.ui.mici.onroad.nav_icons import draw_lanes, draw_maneuver, maneuver_shape
 from openpilot.selfdrive.ui.onroad.cameraview import CONNECTION_RETRY_INTERVAL
 from openpilot.selfdrive.ui.ui_state import ui_state
@@ -88,7 +89,10 @@ class NavigationPanel(Widget):
     map_top = y + HEADER_HEIGHT
     if self.routing:
       shape = maneuver_shape(instruction.maneuverType, instruction.maneuverModifier)
-      draw_maneuver(shape, rl.Vector2(x + 34, y + 38), 24, self._accent, self._faded, 7)
+      try:  # vvg icon: an add-on bug must never stop the UI
+        draw_maneuver(shape, rl.Vector2(x + 34, y + 38), 24, self._accent, self._faded, 7)
+      except Exception:
+        cloudlog.exception("vvg: maneuver icon error")
       gui_label(rl.Rectangle(x+68, y+6, rect.width-76, 38), format_distance(max(0, instruction.maneuverDistance)), 34, rl.WHITE, FontWeight.BOLD,
                 alignment_vertical=TextAlignmentVertical.TOP)
       street = instruction.maneuverPrimaryText or instruction.maneuverSecondaryText
@@ -96,8 +100,11 @@ class NavigationPanel(Widget):
       if len(instruction.lanes) and instruction.showFull:
         lanes_rect = rl.Rectangle(x+8, map_top, rect.width-16, LANES_HEIGHT)
         rl.draw_rectangle_rounded(lanes_rect, 0.3, 8, rl.Color(20, 30, 38, 255))
-        draw_lanes(instruction.lanes, rl.Rectangle(lanes_rect.x + 4, lanes_rect.y + 3, lanes_rect.width - 8, lanes_rect.height - 6),
-                   self._accent, self._faded)
+        try:
+          draw_lanes(instruction.lanes, rl.Rectangle(lanes_rect.x + 4, lanes_rect.y + 3, lanes_rect.width - 8, lanes_rect.height - 6),
+                     self._accent, self._faded)
+        except Exception:
+          cloudlog.exception("vvg: lane guidance error")
         map_top += LANES_HEIGHT + 4
     else:
       gui_label(rl.Rectangle(x+12, y+18, rect.width-24, 30), 'Waiting for route', 26, rl.WHITE, FontWeight.BOLD,

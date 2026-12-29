@@ -167,13 +167,13 @@ class ModelRenderer(BaseModelRenderer, ModelRendererSP):
     else:
       self._lead_bars = [LeadVehicle(), LeadVehicle()]
       self._stop_point = StopPoint()
-      if self._lead_car_enabled:
-        try:
-          self._update_lead_car(sm)
-          draw_lead_car(self._lead_car.bar + self._draw_offset(), self._lead_car.fade_filter.x)
-        except Exception:
-          cloudlog.exception("vvg: car ahead icon error")  # an add-on bug must never stop the UI
-          self._lead_car_enabled = False
+    if self._lead_car_enabled:  # vvg car ahead icon, with or without sunnypilot controlling gas and brakes
+      try:
+        self._update_lead_car(sm)
+        draw_lead_car(self._lead_car.bar + self._draw_offset(), self._lead_car.fade_filter.x)
+      except Exception:
+        cloudlog.exception("vvg: car ahead icon error")  # an add-on bug must never stop the UI
+        self._lead_car_enabled = False
 
   def _update_lead_car(self, sm):
     leads = list(sm['modelV2'].leadsV3)

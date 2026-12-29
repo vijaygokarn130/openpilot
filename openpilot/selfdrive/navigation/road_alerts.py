@@ -44,7 +44,7 @@ class RoadAlerts:
     def add(clip, start, end, seconds, meters):
       if clip is not None and isinstance(start, int) and 0 <= start < len(path):
         end = end if isinstance(end, int) and start <= end < len(path) else start
-        place = tuple(path[start].round(3).tolist())  # about 100 m, so a rerouted copy counts as the same one
+        place = tuple(path[start].round(4).tolist())  # about 10 m: a rerouted copy is the same point, the next block's stop sign is not
         alerts.append((float(distance[start]), float(distance[end]), seconds, meters, (clip, place)))
 
     alerts: list[tuple[float, float, float, float, tuple]] = []

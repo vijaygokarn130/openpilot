@@ -83,12 +83,23 @@ def _stroke(points: list[rl.Vector2], width: float, color: rl.Color) -> None:
     rl.draw_circle_v(point, width / 2, color)
 
 
+def fill_triangle(a: rl.Vector2, b: rl.Vector2, c: rl.Vector2, color: rl.Color) -> None:
+  """A filled triangle, either winding. Uses draw_triangle_fan: comma's raylib bindings have no draw_triangle."""
+  rl.draw_triangle_fan([a, b, c], 3, color)
+  rl.draw_triangle_fan([a, c, b], 3, color)  # raylib skips one of the two windings; drawing both is order-proof
+
+
+def fill_ellipse(cx: float, cy: float, rx: float, ry: float, color: rl.Color) -> None:
+  """A filled ellipse, drawn as a fully rounded rectangle: comma's raylib bindings have no draw_ellipse."""
+  if rx > 0 and ry > 0:
+    rl.draw_rectangle_rounded(rl.Rectangle(cx - rx, cy - ry, 2 * rx, 2 * ry), 1.0, 16, color)
+
+
 def _arrowhead(tip: rl.Vector2, previous: rl.Vector2, size: float, color: rl.Color) -> None:
   angle = math.atan2(tip.y - previous.y, tip.x - previous.x)
   point = lambda a, r: rl.Vector2(tip.x + r * math.cos(a), tip.y + r * math.sin(a))  # noqa: E731
   nose, left, right = point(angle, size * 0.55), point(angle + 2.5, size), point(angle - 2.5, size)
-  rl.draw_triangle(nose, right, left, color)
-  rl.draw_triangle(nose, left, right, color)  # one of the two windings is skipped by raylib; drawing both is order-proof
+  fill_triangle(nose, right, left, color)
 
 
 def draw_maneuver(shape: Shape, center: rl.Vector2, scale: float, color: rl.Color, faded: rl.Color, width: float, glow: bool = True) -> None:
@@ -104,8 +115,7 @@ def draw_maneuver(shape: Shape, center: rl.Vector2, scale: float, color: rl.Colo
   if shape.flag:
     _stroke(path, width, color)
     top = path[-1]
-    rl.draw_triangle(top, rl.Vector2(top.x, top.y + 0.5 * scale), rl.Vector2(top.x + 0.7 * scale, top.y + 0.25 * scale), color)
-    rl.draw_triangle(top, rl.Vector2(top.x + 0.7 * scale, top.y + 0.25 * scale), rl.Vector2(top.x, top.y + 0.5 * scale), color)
+    fill_triangle(top, rl.Vector2(top.x, top.y + 0.5 * scale), rl.Vector2(top.x + 0.7 * scale, top.y + 0.25 * scale), color)
     return
   stem_end = rl.Vector2((path[-1].x + path[-2].x) / 2, (path[-1].y + path[-2].y) / 2)  # the arrowhead covers the rest
   _stroke(path[:-1] + [stem_end], width, color)
