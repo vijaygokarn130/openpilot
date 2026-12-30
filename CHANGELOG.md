@@ -1,6 +1,6 @@
 vvg 2027.001.000 (2026-12-27)
 ========================
-* Based on sunnypilot master 2027.001.000 (3a3173d). Display and voice only: no steering, gas, brake, car or driving-model changes
+* Based on sunnypilot master 2027.001.000 (8d29098, with Bluetooth for the sunnylink app). Display and voice only: no steering, gas, brake, car or driving-model changes
 * Navigation (needs Settings > Developer > navigation (alpha))
   * New turn-by-turn icons: left, right, slight, sharp, U-turn, fork, exit, merge, roundabout and arrival, with a soft glow
   * Lane guidance row above the map; the lanes for your next turn are highlighted green
@@ -19,6 +19,11 @@ vvg 2027.001.000 (2026-12-27)
 * Driving models and sunnylink are unchanged from sunnypilot: pick any model in Settings > Models or from the sunnylink dashboard
 * Voice clips are prerecorded on the device (Piper TTS, en-us libritts-high voice, CC BY 4.0); no internet needed to speak
 * Install, uninstall and the full change list: VVG.md
+
+sunnypilot Version 2027.001.000 (2027-xx-xx)
+========================
+* What's Changed (sunnypilot/sunnypilot)
+  * [TICI] Restore comma three support by @nyaasen in https://github.com/sunnypilot/sunnypilot/pull/2222
 
 sunnypilot Version 2026.003.000 (2026-12-27)
 ========================
