@@ -15,7 +15,6 @@ from openpilot.selfdrive.ui.mici.onroad.model_renderer import ModelRenderer
 from openpilot.selfdrive.ui.mici.onroad.navigation import NavigationPanel, PANEL_WIDTH
 from openpilot.selfdrive.ui.mici.onroad.nav_prompt import NavStartPrompt
 from openpilot.selfdrive.ui.mici.onroad.pothole_button import PotholeButton
-from openpilot.selfdrive.ui.mici.onroad.scene_view import SceneView
 from openpilot.selfdrive.ui.mici.onroad.confidence_ball import ConfidenceBall
 from openpilot.selfdrive.ui.mici.onroad.cameraview import CameraView
 from openpilot.system.ui.lib.application import FontWeight, gui_app, MousePos, MouseEvent, TextAlignment, TextAlignmentVertical
@@ -187,7 +186,6 @@ class AugmentedRoadView(CameraView):
     self._navigation = NavigationPanel()
     self._nav_prompt = NavStartPrompt()
     self._pothole_button = PotholeButton()
-    self._scene_view = SceneView()
     self._signal_until = 0.0  # vvg: show the wide camera until then
     self._wide_on_signal, self._wide_on_signal_read_at = True, -10.0
     self._overlays_ok = True  # vvg overlays turn off for the drive after an error, so one bug can't spam the log
@@ -313,10 +311,6 @@ class AugmentedRoadView(CameraView):
         self._nav_prompt.render(self._content_rect)
         self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
         self._pothole_button.render(self._content_rect)
-        # the Tesla-style scene: not over the map panel's turn info, an alert or the "Go home?" card
-        if (ui_state.started and not show_navigation and alert_to_render is None and not self._nav_prompt.is_visible
-            and self._scene_view.enabled(ui_state.params)):
-          self._scene_view.render(self._content_rect, ball_showing=True, sm=ui_state.sm, metric=ui_state.is_metric)
       except Exception:
         cloudlog.exception("vvg: overlay error")
         self._overlays_ok = False
@@ -391,6 +385,8 @@ class AugmentedRoadView(CameraView):
       target = NARROW_ROAD_CAM
 
     if self.stream_type != target:
+      if self._signal_until > 0:  # vvg: note the switch in the log so a drive can be checked afterwards
+        cloudlog.info(f"vvg: camera {self.stream_type} -> {target}, signal view {'on' if target == WIDE_CAM else 'off'}")
       self.switch_stream(target)
 
   def _update_calibration(self):

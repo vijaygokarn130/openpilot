@@ -1972,27 +1972,6 @@
               ]
             },
             {
-              "key": "SceneViewEnabled",
-              "widget": "toggle",
-              "title": "Tesla-Style View",
-              "description": "A small drawn view in the corner of the road view showing your car, your lane and the car ahead.",
-              "visibility": [
-                {
-                  "type": "capability",
-                  "field": "device_type",
-                  "equals": "mici"
-                },
-                {
-                  "type": "not",
-                  "condition": {
-                    "type": "capability",
-                    "field": "is_sp_release",
-                    "equals": true
-                  }
-                }
-              ]
-            },
-            {
               "key": "TrafficVoiceEnabled",
               "widget": "toggle",
               "title": "Light & Car Ahead Voice",
