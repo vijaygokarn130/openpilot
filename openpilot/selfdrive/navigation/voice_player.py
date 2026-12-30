@@ -15,7 +15,6 @@ CLIP_DIR = os.path.join(BASEDIR, "openpilot/selfdrive/assets/sounds/nav_voice")
 CLIP_RATE = 16000  # clips are raw mono int16 PCM at 16 kHz (see tools/nav_voice/generate_clips.py)
 GAP_SECONDS = 0.12
 MIN_VOLUME = 0.5   # prompts stay audible even when the cabin is quiet
-LOUD_DRIVE = 2.0   # how hard speech is pushed into the limiter; the peak stays the same
 PARAMS_PERIOD = 50  # updates between param reads
 MARKS_PERIOD = 10   # updates between pothole mark reads, so "Pothole marked." follows a tap quickly
 E2E_ALERT = 'e2eChime/'  # sunnypilot's green light / lead departure chime, as selfdriveState.alertType
@@ -25,8 +24,7 @@ E2E_MAX_DELAY = 4.0  # s: say it within this long after the chime, or not at all
 def load_clip(path: str, sample_rate: int) -> np.ndarray:
   pcm = np.fromfile(path, dtype='<i2').astype(np.float32) / 32768
   times = np.arange(int(len(pcm) * sample_rate / CLIP_RATE)) * (CLIP_RATE / sample_rate)
-  clip = np.interp(times, np.arange(len(pcm)), pcm)
-  return (np.tanh(clip * LOUD_DRIVE) / np.tanh(LOUD_DRIVE)).astype(np.float32)  # louder speech without clipping
+  return np.interp(times, np.arange(len(pcm)), pcm).astype(np.float32)
 
 
 class VoicePlayer:
@@ -42,7 +40,7 @@ class VoicePlayer:
     self._position = 0
     self._frame = 0
     self.nav_enabled = self.limit_enabled = self.potholes_enabled = self.traffic_enabled = True
-    self.road_enabled = self.blinker_enabled = self.signs_enabled = self.lead_speed_enabled = self.loud = True
+    self.road_enabled = self.signs_enabled = True
     self._chime_active = False
     self._pending: tuple[str, float] | None = None  # (clip, when) waiting for the chime to finish
     self.metric = False
@@ -74,7 +72,7 @@ class VoicePlayer:
     with self._lock:
       chunk = self._buffer[self._position:self._position + frames]
       self._position += len(chunk)
-    out[:len(chunk)] = chunk * (1.0 if self.loud else max(volume, MIN_VOLUME))
+    out[:len(chunk)] = chunk * max(volume, MIN_VOLUME)
     return out
 
   def _read_marks(self) -> list[str]:
@@ -124,10 +122,6 @@ class VoicePlayer:
       if urgent:
         self.clear()
         return urgent[:1]
-    if self.lead_speed_enabled:
-      names += self.road.lead_speed(has_lead, lead.dRel, lead.vLead, car.vEgo, self.metric, car.brakePressed, busy or bool(names), now)
-    if self.blinker_enabled:
-      names += self.road.blinker(car.leftBlinker, car.rightBlinker, car.leftBlindspot, car.rightBlindspot, car.vEgo, busy or bool(names))
     return names
 
   def update(self, sm, quiet: bool, alert_sounding: bool = False) -> None:
@@ -139,10 +133,7 @@ class VoicePlayer:
       self.potholes_enabled = self.params.get_bool("PotholeMarksEnabled")
       self.traffic_enabled = self.params.get_bool("TrafficVoiceEnabled")
       self.road_enabled = self.params.get_bool("RoadVoiceEnabled")
-      self.blinker_enabled = self.params.get_bool("BlinkerVoiceEnabled")
       self.signs_enabled = self.params.get_bool("SignVoiceEnabled")
-      self.lead_speed_enabled = self.params.get_bool("LeadSpeedVoiceEnabled")
-      self.loud = self.params.get_bool("LoudVoiceEnabled")
       self.metric = self.params.get_bool("IsMetric")
     names = self._read_marks() if self.potholes_enabled and self._frame % MARKS_PERIOD == 0 else []
     self._frame += 1

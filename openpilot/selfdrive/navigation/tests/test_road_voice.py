@@ -1,7 +1,6 @@
 import unittest
 
-from openpilot.selfdrive.navigation.road_voice import RoadVoice, lead_speed_clip
-from openpilot.selfdrive.navigation.voice import CLIPS
+from openpilot.selfdrive.navigation.road_voice import RoadVoice
 
 DT = 0.05
 
@@ -101,40 +100,6 @@ class TestRoadVoice(unittest.TestCase):
     for case in ({'signaling': True}, {'braking': True}, {'busy': True}, {'v_ego': 5.0, 'distance': 4}):
       self.follow(12, distance=60)
       self.assertEqual(self.follow(5, **case), [], case)
-
-  def speed_of(self, seconds, speed, lead=True, distance=40.0, v_ego=20.0, metric=False, braking=False, busy=False):
-    said = []
-    for _ in range(round(seconds / DT)):
-      self.now += DT
-      said += self.road.lead_speed(lead, distance, speed, v_ego, metric, braking, busy, self.now)
-    return said
-
-  def test_lead_speed(self):
-    self.assertEqual(self.speed_of(1, 20.1), [])                     # not trusted yet
-    self.assertEqual(self.speed_of(20, 20.1), ['lead_speed_45'])
-    self.assertEqual(self.speed_of(20, 18.0), [])                    # small changes aren't worth saying
-    self.speed_of(1, 0, lead=False)
-    self.assertEqual(self.speed_of(20, 20.1), [])                    # a flicker isn't a new car
-    self.assertEqual(self.speed_of(20, 0), ['lead_speed_35', 'car_stopped'])
-    self.speed_of(5, 0, lead=False)
-    self.assertEqual(self.speed_of(20, 20.1, metric=True), ['lead_speed_70'])
-
-  def test_lead_speed_stays_quiet(self):
-    for case in ({'distance': 120}, {'braking': True}, {'busy': True}, {'v_ego': 5.0, 'distance': 10}, {'lead': False}):
-      self.assertEqual(self.speed_of(5, 20, **case), [], case)
-    self.assertLessEqual({lead_speed_clip(mph / 2.23694, False) for mph in range(1, 88)}, set(CLIPS))
-
-  def test_blinker(self):
-    blink = self.road.blinker
-    self.assertEqual(blink(True, False, False, False, 20.0, True), [])                      # busy: waits
-    self.assertEqual(blink(True, False, False, False, 20.0, False), ['check_left'])
-    self.assertEqual(blink(True, False, False, False, 20.0, False), [])
-    self.assertEqual(blink(True, False, True, False, 20.0, False), ['blindspot_left'])      # a car arrives while signaling
-    self.assertEqual(blink(True, False, True, False, 20.0, False), [])
-    self.assertEqual(blink(False, False, True, False, 20.0, False), [])
-    self.assertEqual(blink(False, True, True, True, 20.0, False), ['blindspot_right'])
-    self.assertEqual(blink(True, True, True, True, 20.0, False), [])                        # hazard lights
-    self.assertEqual(blink(True, False, False, False, 8.0, False), [])                      # slow: an ordinary turn
 
 
 if __name__ == '__main__':

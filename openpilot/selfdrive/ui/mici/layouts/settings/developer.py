@@ -100,16 +100,9 @@ class DeveloperLayoutMici(NavScroller):
                                                  description="Say \"Light is green\" or \"Car ahead is moving\" after those chimes (turn them on in Visuals).")
     self._road_voice_toggle = BigParamControl("road watch voice", "RoadVoiceEnabled",
                                               description="Say \"Car ahead is close\" and \"Stop ahead\". An aid only: it can miss things.")
-    self._blinker_voice_toggle = BigParamControl("blind spot reminder", "BlinkerVoiceEnabled",
-                                                 description="With the turn signal on above 25 mph, remind you to check that blind spot.")
     self._sign_voice_toggle = BigParamControl("road sign voice", "SignVoiceEnabled",
                                               description="While navigating, say closures, road work, crashes, stop and yield signs " +
                                                           "and railroad crossings on your route (map data).")
-    self._lead_speed_voice_toggle = BigParamControl("car ahead speed voice", "LeadSpeedVoiceEnabled",
-                                                    description="Say how fast the car ahead is going when you start following it and when " +
-                                                                "that changes by 10 mph. The speed is a camera estimate.")
-    self._loud_voice_toggle = BigParamControl("loud voice", "LoudVoiceEnabled",
-                                              description="Play voice prompts at full volume. Off: they follow the cabin noise.")
     self._debug_mode_toggle = BigParamControl("ui debug mode", "ShowDebugInfo",
                                               toggle_callback=lambda checked: (gui_app.set_show_touches(checked), gui_app.set_show_fps(checked)),
                                               description="Show touch locations and the UI frame rate.")
@@ -132,10 +125,7 @@ class DeveloperLayoutMici(NavScroller):
       self._scene_view_toggle,
       self._traffic_voice_toggle,
       self._road_voice_toggle,
-      self._blinker_voice_toggle,
       self._sign_voice_toggle,
-      self._lead_speed_voice_toggle,
-      self._loud_voice_toggle,
     ])
 
     # Toggle lists
@@ -156,10 +146,7 @@ class DeveloperLayoutMici(NavScroller):
       ("TrafficVoiceEnabled", self._traffic_voice_toggle),
       ("SceneViewEnabled", self._scene_view_toggle),
       ("RoadVoiceEnabled", self._road_voice_toggle),
-      ("BlinkerVoiceEnabled", self._blinker_voice_toggle),
       ("SignVoiceEnabled", self._sign_voice_toggle),
-      ("LeadSpeedVoiceEnabled", self._lead_speed_voice_toggle),
-      ("LoudVoiceEnabled", self._loud_voice_toggle),
     )
     onroad_blocked_toggles = (self._adb_toggle, self._joystick_toggle)
     release_blocked_toggles = (self._joystick_toggle, self._long_maneuver_toggle, self._lat_maneuver_toggle, self._alpha_long_toggle, self._navigation_toggle)
