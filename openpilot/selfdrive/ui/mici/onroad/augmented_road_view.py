@@ -46,6 +46,7 @@ class BookmarkState(IntEnum):
   TRIGGERED = 2
 
 WIDE_CAM_MAX_SPEED = 5.0  # m/s (11 mph)
+WIDE_CAM_SIGNAL_HOLD = 1.5  # s the wide camera stays after the turn signal goes off (vvg)
 ROAD_CAM_MIN_SPEED = 10.0  # m/s (22 mph)
 
 CAM_Y_OFFSET = 20
@@ -187,6 +188,8 @@ class AugmentedRoadView(CameraView):
     self._nav_prompt = NavStartPrompt()
     self._pothole_button = PotholeButton()
     self._scene_view = SceneView()
+    self._signal_until = 0.0  # vvg: show the wide camera until then
+    self._wide_on_signal, self._wide_on_signal_read_at = True, -10.0
     self._overlays_ok = True  # vvg overlays turn off for the drive after an error, so one bug can't spam the log
     self._model_renderer = ModelRenderer()
     self._hud_renderer = HudRenderer()
@@ -355,8 +358,27 @@ class AugmentedRoadView(CameraView):
     self._navigation.close()
     super().close()
 
+  def _signaling(self, sm) -> bool:
+    """vvg: one turn signal is on (not the hazards), or went off less than WIDE_CAM_SIGNAL_HOLD ago, and the setting is on."""
+    if not self._overlays_ok:
+      return False
+    try:  # an add-on bug must never stop the UI
+      now = rl.get_time()
+      if now - self._wide_on_signal_read_at > 2.0:
+        self._wide_on_signal, self._wide_on_signal_read_at = ui_state.params.get_bool("WideCamOnSignal"), now
+      car = sm['carState']
+      if self._wide_on_signal and car.leftBlinker != car.rightBlinker:
+        self._signal_until = now + WIDE_CAM_SIGNAL_HOLD
+      return self._wide_on_signal and now < self._signal_until
+    except Exception:
+      cloudlog.exception("vvg: wide camera on signal error")
+      self._overlays_ok = False
+      return False
+
   def _switch_stream_if_needed(self, sm):
-    if sm['carParams'].openpilotLongitudinalControl and WIDE_CAM in self.available_streams:
+    if WIDE_CAM in self.available_streams and self._signaling(sm):
+      target = WIDE_CAM  # vvg: see more of the lane beside you while signaling
+    elif sm['carParams'].openpilotLongitudinalControl and WIDE_CAM in self.available_streams:
       v_ego = sm['carState'].vEgo
       if v_ego < WIDE_CAM_MAX_SPEED:
         target = WIDE_CAM

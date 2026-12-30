@@ -16,6 +16,7 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Speed limit voice | "Speed limit 45." whenever sunnypilot's speed limit (car sign reading + map data) changes and holds for 2 s |
 | Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
 | Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Later (hides after 20 s) |
+| Wide camera on turn signal | While a turn signal is on, the road view switches to the wide-angle camera so you see more of the lane beside you; it switches back about 1.5 s after the signal goes off. Hazard lights don't count. None of the comma four's cameras look behind you, so this is not a blind spot camera |
 | Tesla-style view | A small drawn view in the bottom-right corner of the road view: your car, your lane's lines from the driving model, and the car ahead at its distance with the distance in feet. It hides while navigating, during alerts and under the "Go home?" card. Only the car directly ahead is shown: sunnypilot doesn't track cars in other lanes |
 | Pothole marks | A pothole button at the top right of the road view. Tap it right after you hit one: it turns green, says "Pothole marked." and saves the GPS spot and your direction. Next time you drive that way, about 7 s before the spot (40-250 m), it says "Pothole ahead." Works without navigation |
 | Light and car ahead voice | After sunnypilot's Green Traffic Light or Lead Departure chime, says "Light is green." or "Car ahead is moving." once the chime finishes. Turn those two alerts on in sunnylink under Visuals (they are off by default) |
@@ -102,7 +103,7 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
 | `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
 | `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token, away-from-home check |
 | `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
-| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `SceneViewEnabled`, `RoadVoiceEnabled`, `SignVoiceEnabled` |
+| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `SceneViewEnabled`, `WideCamOnSignal`, `RoadVoiceEnabled`, `SignVoiceEnabled` |
 | `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
 | `selfdrive/navigation/tests/test_voice.py`, `test_road_voice.py`, `test_road_alerts.py`, `test_potholes.py`, `test_navigation.py` | Tests for the above |
 

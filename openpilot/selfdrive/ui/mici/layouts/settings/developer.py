@@ -94,6 +94,8 @@ class DeveloperLayoutMici(NavScroller):
                                                      description="Say the new speed limit when it changes.")
     self._pothole_toggle = BigParamControl("pothole marks", "PotholeMarksEnabled",
                                            description="Show the pothole button while driving, and say \"Pothole ahead\" near a spot you marked.")
+    self._wide_cam_toggle = BigParamControl("wide camera on signal", "WideCamOnSignal",
+                                            description="Show the wide-angle camera while a turn signal is on.")
     self._scene_view_toggle = BigParamControl("tesla-style view", "SceneViewEnabled",
                                               description="A small drawn view in the corner: your car, your lane and the car ahead.")
     self._traffic_voice_toggle = BigParamControl("light & car ahead voice", "TrafficVoiceEnabled",
@@ -123,6 +125,7 @@ class DeveloperLayoutMici(NavScroller):
       self._speed_limit_voice_toggle,
       self._pothole_toggle,
       self._scene_view_toggle,
+      self._wide_cam_toggle,
       self._traffic_voice_toggle,
       self._road_voice_toggle,
       self._sign_voice_toggle,
@@ -145,6 +148,7 @@ class DeveloperLayoutMici(NavScroller):
       ("PotholeMarksEnabled", self._pothole_toggle),
       ("TrafficVoiceEnabled", self._traffic_voice_toggle),
       ("SceneViewEnabled", self._scene_view_toggle),
+      ("WideCamOnSignal", self._wide_cam_toggle),
       ("RoadVoiceEnabled", self._road_voice_toggle),
       ("SignVoiceEnabled", self._sign_voice_toggle),
     )

@@ -91,6 +91,13 @@ sections:
     visibility:
     - {type: capability, field: device_type, equals: mici}
     - $ref: '#/macros/release_branches_hide'
+  - key: WideCamOnSignal
+    widget: toggle
+    title: 'Wide Camera on Turn Signal'
+    description: Show the wide-angle camera while a turn signal is on, so you see more of the lane beside you. It switches back about 1.5 seconds after the signal goes off.
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
   - key: SceneViewEnabled
     widget: toggle
     title: 'Tesla-Style View'
