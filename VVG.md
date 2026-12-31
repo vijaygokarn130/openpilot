@@ -16,6 +16,7 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Speed limit voice | "Speed limit 45." whenever sunnypilot's speed limit (car sign reading + map data) changes and holds for 2 s |
 | Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
 | Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Later (hides after 20 s) |
+| Places button | A blue pin button on the road view while the car is stopped. Tap it for a "Go to" card: Home, Work, your saved places and your last 5 destinations, plus Stop route while routing. One tap starts the route (and turns navigation on). The card closes when you drive off |
 | Wide camera on turn signal | While a turn signal is on, the road view switches to the wide-angle camera so you see more of the lane beside you; it switches back about 1.5 s after the signal goes off. Hazard lights don't count. None of the comma four's cameras look behind you, so this is not a blind spot camera |
 | Pothole marks | A pothole button at the top right of the road view. Tap it right after you hit one: it turns green, says "Pothole marked." and saves the GPS spot and your direction. Next time you drive that way, about 7 s before the spot (40-250 m), it says "Pothole ahead." Works without navigation |
 | Light and car ahead voice | After sunnypilot's Green Traffic Light or Lead Departure chime, says "Light is green." or "Car ahead is moving." once the chime finishes. Turn those two alerts on in sunnylink under Visuals (they are off by default) |
@@ -47,6 +48,17 @@ echo -n '{"latitude": WORK_LAT, "longitude": WORK_LON}' > /data/params/d/NavWork
 ```
 
 The card shows only when navigation is on, no destination is set, there is a GPS fix and you are more than 300 m from Home.
+
+### More places for the Places button (optional)
+
+Home and Work show first, then up to 8 extra places from the `NavPlaces` setting, then recent destinations (kept on the device in
+`NavRecents`, named by street). To save extra places, SSH in and run, with your own names and coordinates:
+
+```
+echo -n '[{"name": "Gym", "latitude": LAT, "longitude": LON}, {"name": "School", "latitude": LAT, "longitude": LON}]' > /data/params/d/NavPlaces
+```
+
+Routes and the map need internet in the car: join the comma to your phone's hotspot once (Settings → Network).
 
 Optional: to route through your own Mapbox account instead of comma's map proxy, SSH in and run
 `echo -n "pk.your_token" > /data/params/d/MapboxToken`.
@@ -97,11 +109,12 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
 | `selfdrive/navigation/road_voice.py` | **New.** Decides when to say the road watch prompts; called from `voice_player.py` |
 | `selfdrive/navigation/road_alerts.py` | **New.** Finds signs and incidents on the route; used by `navd.py` |
 | `cereal/log.capnp` | One new `NavInstruction` field, `roadAlert`, to pass them to the voice |
+| `selfdrive/ui/mici/onroad/places_button.py` | **New.** The Places button and its "Go to" card; shown from `augmented_road_view.py`. `navd.py` keeps recent destinations |
 | `selfdrive/ui/mici/onroad/pothole_button.py` | **New.** The pothole button; shown from `augmented_road_view.py` |
 | `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
 | `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token, away-from-home check |
 | `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
-| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `WideCamOnSignal`, `RoadVoiceEnabled`, `SignVoiceEnabled` |
+| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `NavPlaces`, `NavRecents`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `WideCamOnSignal`, `RoadVoiceEnabled`, `SignVoiceEnabled` |
 | `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
 | `selfdrive/navigation/tests/test_voice.py`, `test_road_voice.py`, `test_road_alerts.py`, `test_potholes.py`, `test_navigation.py` | Tests for the above |
 

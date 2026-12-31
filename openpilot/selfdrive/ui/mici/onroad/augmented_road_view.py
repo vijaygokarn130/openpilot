@@ -14,6 +14,7 @@ from openpilot.selfdrive.ui.mici.onroad.long_indicator import LongIndicator
 from openpilot.selfdrive.ui.mici.onroad.model_renderer import ModelRenderer
 from openpilot.selfdrive.ui.mici.onroad.navigation import NavigationPanel, PANEL_WIDTH
 from openpilot.selfdrive.ui.mici.onroad.nav_prompt import NavStartPrompt
+from openpilot.selfdrive.ui.mici.onroad.places_button import PlacesButton
 from openpilot.selfdrive.ui.mici.onroad.pothole_button import PotholeButton
 from openpilot.selfdrive.ui.mici.onroad.confidence_ball import ConfidenceBall
 from openpilot.selfdrive.ui.mici.onroad.cameraview import CameraView
@@ -186,6 +187,7 @@ class AugmentedRoadView(CameraView):
     self._navigation = NavigationPanel()
     self._nav_prompt = NavStartPrompt()
     self._pothole_button = PotholeButton()
+    self._places_button = PlacesButton()
     self._signal_until = 0.0  # vvg: show the wide camera until then
     self._wide_on_signal, self._wide_on_signal_read_at = True, -10.0
     self._overlays_ok = True  # vvg overlays turn off for the drive after an error, so one bug can't spam the log
@@ -228,9 +230,9 @@ class AugmentedRoadView(CameraView):
       self._offroad_sublabel.set_text("to use sunnypilot")
 
   def _handle_mouse_release(self, mouse_pos: MousePos):
-    # Don't trigger click callback if bookmark was triggered, or the tap was on the "Go home?" card or the pothole button
+    # Don't trigger click callback if bookmark was triggered, or the tap was on the "Go home?" card, the pothole button or the Places button/card
     if (not self._bookmark_icon.interacting() and not self._nav_prompt.owns_tap(mouse_pos.x, mouse_pos.y)
-        and not self._pothole_button.owns_tap(mouse_pos.x, mouse_pos.y)):
+        and not self._pothole_button.owns_tap(mouse_pos.x, mouse_pos.y) and not self._places_button.owns_tap(mouse_pos.x, mouse_pos.y)):
       super()._handle_mouse_release(mouse_pos)
 
   def _render(self, rect: rl.Rectangle):
@@ -309,8 +311,13 @@ class AugmentedRoadView(CameraView):
     if self._overlays_ok:
       try:  # vvg overlays: an add-on bug must never stop the UI
         self._nav_prompt.render(self._content_rect)
-        self._pothole_button.place(hidden=alert_to_render is not None or self._nav_prompt.is_visible, ball_showing=not show_navigation)
+        covered = alert_to_render is not None or self._nav_prompt.is_visible
+        self._pothole_button.place(hidden=covered or self._places_button.is_open, ball_showing=not show_navigation)
         self._pothole_button.render(self._content_rect)
+        below_pothole = self._content_rect.y + 12 + (2 * 26 + 12 if self._pothole_button.is_visible else 0)
+        self._places_button.place(hidden=covered, ball_showing=not show_navigation,
+                                  top=below_pothole, screen=self.rect)
+        self._places_button.render(self._content_rect)
       except Exception:
         cloudlog.exception("vvg: overlay error")
         self._overlays_ok = False

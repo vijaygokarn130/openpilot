@@ -9,7 +9,7 @@ from openpilot.common.api import API_HOST, Api
 from openpilot.common.params import Params
 from openpilot.common.realtime import Ratekeeper
 from openpilot.common.swaglog import cloudlog
-from openpilot.selfdrive.navigation.helpers import lane_guidance, latest_gps_source, route_exclusions
+from openpilot.selfdrive.navigation.helpers import MAX_RECENTS, add_recent, lane_guidance, latest_gps_source, named_places, route_exclusions
 from openpilot.selfdrive.navigation.road_alerts import RoadAlerts
 from openpilot.selfdrive.navigation.route import along_path, cumulative_distance, local_meters
 
@@ -140,6 +140,7 @@ class RouteEngine:
         self.route_geometry = [np.array(step['geometry']['coordinates'], dtype=np.float64).reshape((-1, 2)) for step in self.route]
         self.step_idx = 0
         self.set_road_alerts(r['routes'][0]['legs'][0])
+        self.remember_destination(destination, r)
       else:
         cloudlog.warning("Got empty route response")
         self.clear_route()
@@ -147,6 +148,18 @@ class RouteEngine:
     except requests.exceptions.RequestException:
       cloudlog.exception("failed to get route")
       self.clear_route()
+
+  def remember_destination(self, destination, response):
+    """vvg: keep the destination in NavRecents for the Places button, named by the street Mapbox gives for it."""
+    try:
+      waypoints = response.get('waypoints') or []
+      name = waypoints[-1].get('name') if waypoints else None
+      lon, lat = destination
+      recents = add_recent(self.params.get("NavRecents"), lat, lon, name)
+      if recents != named_places(self.params.get("NavRecents"), MAX_RECENTS):
+        self.params.put("NavRecents", recents)
+    except Exception:
+      cloudlog.exception("vvg: recent destination error")  # an add-on bug must never stop navigation
 
   def set_road_alerts(self, leg):
     try:

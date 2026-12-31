@@ -52,3 +52,48 @@ def away_from(place: dict, latitude: float, longitude: float, radius: float = HO
   north = (latitude - place['latitude']) * 111319.49
   east = (longitude - place['longitude']) * 111319.49 * math.cos(math.radians(latitude))
   return math.hypot(north, east) > radius
+
+
+MAX_PLACES = 8   # extra saved places kept in NavPlaces
+MAX_RECENTS = 5  # recent destinations kept in NavRecents
+NAME_LENGTH = 24
+
+
+def named_places(value, limit: int = MAX_PLACES) -> list[dict]:
+  """A NavPlaces/NavRecents value as a list of {name, latitude, longitude}; bad entries are skipped."""
+  if not isinstance(value, list):
+    return []
+  places = []
+  for item in value:
+    place = saved_place(item)
+    if place is None:
+      continue
+    name = item.get('name')
+    place['name'] = name.strip()[:NAME_LENGTH] if isinstance(name, str) and name.strip() else 'Place'
+    places.append(place)
+  return places[:limit]
+
+
+def same_place(a: dict, b: dict) -> bool:
+  return not away_from(a, b['latitude'], b['longitude'], radius=100)
+
+
+def add_recent(recents, latitude: float, longitude: float, name: str | None) -> list[dict]:
+  """NavRecents with this destination first; an older entry for the same spot is dropped."""
+  place = {'name': (name or '').strip()[:NAME_LENGTH], 'latitude': float(latitude), 'longitude': float(longitude)}
+  older = named_places(recents, MAX_RECENTS)
+  if not place['name']:  # keep the name an earlier route gave this spot
+    place['name'] = next((p['name'] for p in older if same_place(p, place)), 'Recent')
+  return [place] + [p for p in older if not same_place(p, place)][:MAX_RECENTS - 1]
+
+
+def place_options(home, work, places, recents, limit: int) -> list[dict]:
+  """Home, Work, the saved places, then recent destinations, without repeats, at most `limit`."""
+  options: list[dict] = []
+  for name, place in (('Home', saved_place(home)), ('Work', saved_place(work))):
+    if place is not None:
+      options.append({**place, 'name': name})
+  for place in named_places(places) + named_places(recents, MAX_RECENTS):
+    if not any(same_place(place, o) for o in options):
+      options.append(place)
+  return options[:limit]
