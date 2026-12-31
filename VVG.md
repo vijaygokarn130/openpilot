@@ -17,6 +17,7 @@ None of these changes touch steering, gas, brakes or the driving model. They onl
 | Avoid highways and tolls | Both on by default; routes are planned without motorways or toll roads |
 | Home and Work | Saved places; when you start driving away from home, a "Go home?" card offers Home, Work or Later (hides after 20 s) |
 | Places button | A blue pin button on the road view while the car is stopped. Tap it for a "Go to" card: Home, Work, your saved places and your last 5 destinations, plus Stop route while routing. One tap starts the route (and turns navigation on). The card closes when you drive off |
+| Upload on home Wi-Fi only | Drives upload to comma connect only on regular Wi-Fi. Nothing uploads on your iPhone's hotspot (detected automatically), a network you marked metered, or cellular; it all waits for home Wi-Fi. Clips you ask for in comma connect or the sunnylink app still upload. On by default |
 | Wide camera on turn signal | While a turn signal is on, the road view switches to the wide-angle camera so you see more of the lane beside you; it switches back about 1.5 s after the signal goes off. Hazard lights don't count. None of the comma four's cameras look behind you, so this is not a blind spot camera |
 | Pothole marks | A pothole button at the top right of the road view. Tap it right after you hit one: it turns green, says "Pothole marked." and saves the GPS spot and your direction. Next time you drive that way, about 7 s before the spot (40-250 m), it says "Pothole ahead." Works without navigation |
 | Light and car ahead voice | After sunnypilot's Green Traffic Light or Lead Departure chime, says "Light is green." or "Car ahead is moving." once the chime finishes. Turn those two alerts on in sunnylink under Visuals (they are off by default) |
@@ -114,7 +115,8 @@ The newest notes are at the top of [CHANGELOG.md](CHANGELOG.md); the device show
 | `selfdrive/ui/mici/onroad/navigation.py` | Uses the new icons, shows the street name and the lane row |
 | `selfdrive/navigation/navd.py`, `helpers.py` | Fills lane guidance, avoids highways and tolls, optional own Mapbox token, away-from-home check |
 | `selfdrive/ui/soundd.py` | Mixes the voice prompts into the alert audio (alerts and Quiet Mode still win) |
-| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `NavPlaces`, `NavRecents`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `WideCamOnSignal`, `RoadVoiceEnabled`, `SignVoiceEnabled` |
+| `system/loggerd/uploader.py` | Holds uploads off home Wi-Fi when `UploadHomeWifiOnly` is on |
+| `common/params_keys.h` | Settings: `NavAvoidHighways`, `NavAvoidTolls`, `NavVoiceEnabled`, `SpeedLimitVoiceEnabled`, `MapboxToken`, `NavHome`, `NavWork`, `NavPotholes`, `NavPlaces`, `NavRecents`, `PotholeMarksEnabled`, `TrafficVoiceEnabled`, `WideCamOnSignal`, `UploadHomeWifiOnly`, `RoadVoiceEnabled`, `SignVoiceEnabled` |
 | `selfdrive/ui/mici/layouts/settings/developer.py`, `sunnypilot/sunnylink/settings_ui*` | The toggles, on the device and in sunnylink |
 | `selfdrive/navigation/tests/test_voice.py`, `test_road_voice.py`, `test_road_alerts.py`, `test_potholes.py`, `test_navigation.py` | Tests for the above |
 

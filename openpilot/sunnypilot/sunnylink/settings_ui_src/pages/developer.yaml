@@ -91,6 +91,13 @@ sections:
     visibility:
     - {type: capability, field: device_type, equals: mici}
     - $ref: '#/macros/release_branches_hide'
+  - key: UploadHomeWifiOnly
+    widget: toggle
+    title: 'Upload on Home Wi-Fi Only'
+    description: Upload drives to comma connect only on regular Wi-Fi. Nothing uploads on a phone hotspot (an iPhone's is detected automatically), a network you marked metered, or cellular. Clips you ask for in comma connect still upload.
+    visibility:
+    - {type: capability, field: device_type, equals: mici}
+    - $ref: '#/macros/release_branches_hide'
   - key: WideCamOnSignal
     widget: toggle
     title: 'Wide Camera on Turn Signal'

@@ -30,6 +30,7 @@ MAX_UPLOAD_SIZES = {
 }
 
 allow_sleep = bool(int(os.getenv("UPLOADER_SLEEP", "1")))
+PHONE_HOTSPOT_GATEWAYS = ("172.20.10.1",)  # vvg: an iPhone's Personal Hotspot always hands out this gateway
 force_wifi = os.getenv("FORCEWIFI") is not None
 fake_upload = os.getenv("FAKEUPLOAD") is not None
 
@@ -224,6 +225,35 @@ class Uploader:
     return self.upload(name, key, fn, network_type, metered)
 
 
+def default_gateway(route_table: str) -> str | None:
+  """vvg: the default gateway's IPv4 address from the text of /proc/net/route, or None."""
+  for line in route_table.splitlines()[1:]:
+    fields = line.split()
+    if len(fields) > 2 and fields[1] == "00000000":
+      try:
+        raw = int(fields[2], 16)
+      except ValueError:
+        continue
+      return ".".join(str((raw >> shift) & 0xff) for shift in (0, 8, 16, 24))  # little-endian
+  return None
+
+
+def on_phone_hotspot() -> bool:
+  try:
+    with open("/proc/net/route") as f:
+      return default_gateway(f.read()) in PHONE_HOTSPOT_GATEWAYS
+  except OSError:
+    return False
+
+
+def hold_uploads(params: Params, network_type, metered: bool) -> bool:
+  """vvg: with UploadHomeWifiOnly on, nothing uploads on cellular, a metered network or a phone hotspot.
+  Uploads you ask for in comma connect still go (athenad handles those)."""
+  if not params.get_bool("UploadHomeWifiOnly"):
+    return False
+  return network_type != NetworkType.wifi or metered or on_phone_hotspot()
+
+
 def main(exit_event: threading.Event | None = None) -> None:
   if exit_event is None:
     exit_event = threading.Event()
@@ -253,6 +283,16 @@ def main(exit_event: threading.Event | None = None) -> None:
     if network_type == NetworkType.none:
       if allow_sleep:
         time.sleep(60 if offroad else 5)
+      continue
+
+    try:
+      held = not force_wifi and hold_uploads(params, network_type, sm['deviceState'].networkMetered)
+    except Exception:
+      cloudlog.exception("vvg: upload hold check error")
+      held = False
+    if held:  # wait for home Wi-Fi
+      if allow_sleep:
+        time.sleep(30)
       continue
 
     success = uploader.step(sm['deviceState'].networkType.raw, sm['deviceState'].networkMetered)

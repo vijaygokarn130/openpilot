@@ -11,6 +11,7 @@ vvg 2027.001.000 (2026-12-27)
   * Optional MapboxToken param to plan routes with your own Mapbox token
 * Speed limit voice: says the new limit ("Speed limit 45.") when sunnypilot's speed limit changes and holds for 2 seconds
 * Places button: while stopped, tap the pin for Home, Work, saved places and your last 5 destinations; one tap starts the route
+* Upload on home Wi-Fi only: nothing uploads on your phone's hotspot, a metered network or cellular
 * Wide camera on turn signal: the road view shows the wide-angle camera while you signal
 * Pothole marks: tap the new pothole button on the road view right after you hit one; it says "Pothole marked." and saves the GPS spot; next time you drive that way it says "Pothole ahead." about 7 seconds before it
 * Light and car ahead voice: after sunnypilot's green light or lead departure chime, says "Light is green." or "Car ahead is moving." (turn those alerts on in sunnylink > Visuals)

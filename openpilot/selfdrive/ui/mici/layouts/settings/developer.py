@@ -96,6 +96,8 @@ class DeveloperLayoutMici(NavScroller):
                                            description="Show the pothole button while driving, and say \"Pothole ahead\" near a spot you marked.")
     self._wide_cam_toggle = BigParamControl("wide camera on signal", "WideCamOnSignal",
                                             description="Show the wide-angle camera while a turn signal is on.")
+    self._upload_wifi_toggle = BigParamControl("upload on home wi-fi only", "UploadHomeWifiOnly",
+                                               description="Upload drives only on regular Wi-Fi, never on a phone hotspot or metered network.")
     self._traffic_voice_toggle = BigParamControl("light & car ahead voice", "TrafficVoiceEnabled",
                                                  description="Say \"Light is green\" or \"Car ahead is moving\" after those chimes (turn them on in Visuals).")
     self._road_voice_toggle = BigParamControl("road watch voice", "RoadVoiceEnabled",
@@ -123,6 +125,7 @@ class DeveloperLayoutMici(NavScroller):
       self._speed_limit_voice_toggle,
       self._pothole_toggle,
       self._wide_cam_toggle,
+      self._upload_wifi_toggle,
       self._traffic_voice_toggle,
       self._road_voice_toggle,
       self._sign_voice_toggle,
@@ -145,6 +148,7 @@ class DeveloperLayoutMici(NavScroller):
       ("PotholeMarksEnabled", self._pothole_toggle),
       ("TrafficVoiceEnabled", self._traffic_voice_toggle),
       ("WideCamOnSignal", self._wide_cam_toggle),
+      ("UploadHomeWifiOnly", self._upload_wifi_toggle),
       ("RoadVoiceEnabled", self._road_voice_toggle),
       ("SignVoiceEnabled", self._sign_voice_toggle),
     )
